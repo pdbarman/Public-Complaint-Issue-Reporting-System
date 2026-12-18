@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04262b" />
+
+  <title>My Dashboard | CivicVoice</title>
+
+  <!-- Modern Premium Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Font Awesome Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
+
+  <!-- Leaflet CSS (Interactive Map) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ==================== TOP BRAND HEADER ==================== -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand-block">
+        <div class="brand-title-row">
+          <span class="logo-badge"><i class="fa-solid fa-bullhorn"></i></span>
+          <span class="brand-name">CivicVoice</span>
+          <span class="portal-tag">Citizen Portal</span>
+        </div>
+        <span class="brand-tagline">Transparent grievance tracking &amp; real-time ward updates</span>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="notifBtn" title="View recent updates" aria-label="Notifications">
+          <i class="fa-regular fa-bell"></i>
+          <span class="notif-badge">3</span>
+        </button>
+        <div class="user-pill">
+          <span class="avatar-dot"><i class="fa-solid fa-user"></i></span>
+          <div class="user-meta">
+            <strong>Citizen Profile</strong>
+            <small>Ward 14 &bull; Active</small>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard-content" id="dashboard">
+
+    <!-- 1. USER-SPECIFIC KPI STATS -->
+    <section class="stats-grid" aria-label="My Complaint Statistics">
+      <article class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">My Reports</span>
+          <span class="stat-icon icon-teal"><i class="fa-solid fa-file-lines"></i></span>
+        </div>
+        <div class="stat-body">
+          <h2 class="stat-value" id="totalCount">0</h2>
+          <span class="stat-subtext">Total issues submitted</span>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">Pending</span>
+          <span class="stat-icon icon-amber"><i class="fa-solid fa-clock"></i></span>
+        </div>
+        <div class="stat-body">
+          <h2 class="stat-value" id="pendingCount">0</h2>
+          <span class="stat-subtext">Awaiting authority review</span>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">In Progress</span>
+          <span class="stat-icon icon-cyan"><i class="fa-solid fa-spinner"></i></span>
+        </div>
+        <div class="stat-body">
+          <h2 class="stat-value" id="progressCount">0</h2>
+          <span class="stat-subtext">Field work underway</span>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-header">
+          <span class="stat-title">Resolved</span>
+          <span class="stat-icon icon-emerald"><i class="fa-solid fa-circle-check"></i></span>
+        </div>
+        <div class="stat-body">
+          <h2 class="stat-value" id="resolvedCount">0</h2>
+          <span class="stat-subtext">Verified &amp; closed</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- 2. MAIN WORKSPACE: ACTION + ACTIVITY (LEFT) & ISSUES MAP (RIGHT) -->
+    <section class="workspace-grid">
+
+      <!-- LEFT COLUMN -->
+      <div class="left-column">
+
+        <!-- DARK TEAL CITIZEN ACTION CARD -->
+        <div class="dark-card action-card">
+          <div class="dark-glow"></div>
+          <div class="action-head">
+            <span class="badge-amber"><i class="fa-solid fa-shield-halved"></i> Active Citizen</span>
+            <h3 class="dark-title">Have a Civic Issue to Report?</h3>
+            <p class="dark-subtitle">
+              Route your grievance directly to your municipal or ward authority in 3 simple steps.
+            </p>
+          </div>
+
+          <!-- Daily Quota Bar -->
+          <div class="quota-box">
+            <div class="quota-row">
+              <span>Daily submissions remaining today</span>
+              <strong id="quotaText">4 / 5</strong>
+            </div>
+            <div class="quota-bar">
+              <div class="quota-fill" id="quotaFill" style="width: 80%;"></div>
+            </div>
+          </div>
+
+          <!-- Community Impact Mini Stats -->
+          <div class="impact-row">
+            <div class="impact-stat">
+              <div class="impact-icon"><i class="fa-solid fa-arrow-up-from-bracket"></i></div>
+              <div>
+                <strong id="totalUpvotes">0</strong>
+                <span>Community Upvotes</span>
+              </div>
+            </div>
+            <div class="impact-stat">
+              <div class="impact-icon"><i class="fa-solid fa-bolt"></i></div>
+              <div>
+                <strong id="resolutionRate">0%</strong>
+                <span>Resolution Rate</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- CTA to Teammate's Report Page -->
+          <a
+            href="https://reportyourproblem123.oneapp.dev/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-register-cta"
+          >
+            <i class="fa-solid fa-plus"></i>
+            <span>Register a Civic Grievance</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <!-- LIVE ACTIVITY & UPDATES FEED -->
+        <div class="card activity-card" id="activitySection">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">Recent Updates</h3>
+              <p class="card-subtitle">Live status alerts &amp; community activity on your reports.</p>
+            </div>
+            <span class="live-dot" title="Live updates">Live</span>
+          </div>
+
+          <ul id="activityFeed" class="activity-list">
+            <!-- JS renders recent updates here -->
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: MY REPORTED ISSUES MAP -->
+      <div class="card map-card">
+        <div class="card-header map-header">
+          <div>
+            <h3 class="card-title">My Reported Issues Map</h3>
+            <p class="card-subtitle">Filter pins by status or click any marker to inspect details.</p>
+          </div>
+          <div class="map-header-right">
+            <div class="map-filter-pills" id="mapFilterPills">
+              <button type="button" class="map-pill active" data-status="all">All</button>
+              <button type="button" class="map-pill" data-status="Pending"><i class="dot dot-pending"></i> Pending</button>
+              <button type="button" class="map-pill" data-status="In Progress"><i class="dot dot-progress"></i> Progress</button>
+              <button type="button" class="map-pill" data-status="Resolved"><i class="dot dot-resolved"></i> Resolved</button>
+            </div>
+            <button type="button" class="btn-reset-map" id="resetMapBtn" title="Reset map view">
+              <i class="fa-solid fa-expand"></i>
+            </button>
+          </div>
+        </div>
+        <div id="issueMap" class="live-map"></div>
+      </div>
+
+    </section>
+
+    <!-- 3. UNIFIED MY SUBMITTED ISSUES + PROGRESS PIE CHART -->
+    <section class="card tracker-card">
+      <div class="card-header tracker-header">
+        <div>
+          <h3 class="card-title">My Submitted Issues</h3>
+          <p class="card-subtitle">Track live progress, inspect officer remarks, or export your report history.</p>
+        </div>
+        <div class="tracker-controls">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="searchInput" placeholder="Search title, area, ID..." />
+          </div>
+          <select class="filter-select" id="statusFilter" aria-label="Filter by status">
+            <option value="all">All Status</option>
+            <option value="Pending">Pending</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Resolved">Resolved</option>
+          </select>
+          <select class="filter-select" id="sortSelect" aria-label="Sort issues">
+            <option value="newest">Sort: Newest</option>
+            <option value="upvotes">Sort: Most Upvoted</option>
+          </select>
+          <button type="button" class="btn-export" id="exportCsvBtn" title="Download CSV Report">
+            <i class="fa-solid fa-download"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="tracker-body">
+        <!-- Integrated Progress Pie Chart -->
+        <div class="progress-panel">
+          <h4 class="panel-label">Status Overview</h4>
+          <div class="chart-wrap">
+            <canvas id="statusPieChart"></canvas>
+            <div class="chart-center-text" id="chartCenterText">
+              <strong id="chartTotalNum">0</strong>
+              <span>Total</span>
+            </div>
+            <p id="chartEmptyMsg" class="chart-empty">No reports yet</p>
+          </div>
+          <div class="panel-footnote">
+            <i class="fa-regular fa-circle-check"></i>
+            <span>Synced with Ward 14 Portal</span>
+          </div>
+        </div>
+
+        <!-- User's Issues Grid -->
+        <div id="myIssuesList" class="issues-grid">
+          <!-- JS renders issue cards here -->
+        </div>
+      </div>
+    </section>
+        <!-- 4. CITIZEN GUIDE CARDS (Matches Teammate's Dark Teal Info Cards) -->
+    <section class="info-cards-grid" aria-label="Dashboard Guide">
+      <article class="info-dark-card">
+        <h4><i class="fa-solid fa-route"></i> Real-Time Status Tracking</h4>
+        <p>
+          Every grievance moves through <strong>4 verified stages</strong>—from registration and
+          department routing to field inspection and final closure.
+        </p>
+      </article>
+
+      <article class="info-dark-card">
+        <h4><i class="fa-solid fa-arrow-trend-up"></i> Boost Priority with Upvotes</h4>
+        <p>
+          Issues facing more citizens get <strong>higher municipal priority</strong>. Use the upvote
+          button on active reports to highlight urgent local problems.
+        </p>
+      </article>
+
+      <article class="info-dark-card">
+        <h4><i class="fa-solid fa-file-shield"></i> Transparent &amp; Exportable</h4>
+        <p>
+          Inspect official <strong>department remarks</strong> inside any report, copy your
+          tracking ID for follow-ups, or download your history as a <strong>CSV</strong>.
+        </p>
+      </article>
+    </section>
+  </main>
+
+  <!-- ==================== ISSUE DETAIL MODAL ==================== -->
+  <div id="issueModal" class="modal-overlay" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div>
+          <div class="modal-id-row">
+            <span class="modal-id" id="modalId">#CV-0000</span>
+            <button type="button" class="btn-copy-id" id="copyIdBtn" title="Copy Tracking ID">
+              <i class="fa-regular fa-copy"></i> Copy ID
+            </button>
+          </div>
+          <h3 class="modal-title" id="modalTitle">Issue Title</h3>
+        </div>
+        <button class="modal-close" id="closeModalBtn" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-badges" id="modalBadges"></div>
+        <p class="modal-desc" id="modalDesc"></p>
+
+        <div class="modal-info-grid">
+          <div class="info-tile">
+            <span class="info-label">Location</span>
+            <strong id="modalLocation">-</strong>
+          </div>
+          <div class="info-tile">
+            <span class="info-label">Assigned Department</span>
+            <strong id="modalDept">-</strong>
+          </div>
+          <div class="info-tile">
+            <span class="info-label">Submitted On</span>
+            <strong id="modalDate">-</strong>
+          </div>
+          <div class="info-tile">
+            <span class="info-label">Expected Resolution</span>
+            <strong id="modalEta">-</strong>
+          </div>
+        </div>
+
+        <!-- Vertical Progress Timeline -->
+        <div class="timeline-box">
+          <span class="info-label">Resolution Timeline</span>
+          <ul class="vertical-timeline" id="modalTimeline"></ul>
+        </div>
+
+        <div class="remarks-box">
+          <span class="info-label"><i class="fa-solid fa-comment-dots"></i> Latest Official Remark</span>
+          <p id="modalRemark">-</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS (Map) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Chart.js (Pie Chart) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Dashboard Script -->
+  <script src="script.js"></script>
+</body>
+</html>
