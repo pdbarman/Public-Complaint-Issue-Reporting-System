@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register a Civic Grievance - CivicVoice</title>
+    <link rel="stylesheet" href="report-an-issue.css">
+    <!-- Leaflet interactive map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+    <!-- Portal header -->
+    <header class="navbar">
+        <div class="logo">CivicVoice</div>
+        <p class="header-tagline">Voice your civic problems directly to the concerned authorities &mdash; easily, transparently, and hassle-free.</p>
+    </header>
+
+    <!-- Main page container -->
+    <main class="container">
+
+        <!-- Step progress indicator -->
+        <div class="stepper" aria-label="Grievance Submission Progress">
+            <div class="stepper-item active-step" id="stepIndicator1">
+                <div class="step-circle">1</div>
+                <span class="step-label">Location &amp; Area</span>
+            </div>
+            <div class="stepper-line" id="line1"></div>
+            <div class="stepper-item" id="stepIndicator2">
+                <div class="step-circle">2</div>
+                <span class="step-label">Issue Details</span>
+            </div>
+            <div class="stepper-line" id="line2"></div>
+            <div class="stepper-item" id="stepIndicator3">
+                <div class="step-circle">3</div>
+                <span class="step-label">Evidence &amp; Submit</span>
+            </div>
+        </div>
+
+        <!-- Two-column layout -->
+        <div class="page-layout">
+
+            <!-- Grievance reporting form -->
+            <section class="form-card">
+                <h1>Register a Civic Grievance</h1>
+                <p class="subtitle">Reporting a public issue is now simple. Complete these three steps to route your grievance directly to the responsible local authority.</p>
+
+                <!-- Daily submission limit banner -->
+                <div class="daily-limit-banner" id="dailyLimitBanner">
+                    Daily submissions remaining today: <strong id="remainingCount">5</strong> / 5
+                </div>
+
+                <form id="reportForm">
+                    <!-- Clips off-screen slides -->
+                    <div class="slider-window">
+                        <!-- Moves left and right between steps -->
+                        <div class="slides-track" id="slidesTrack">
+
+                            <!-- Slide 1: Location and jurisdiction -->
+                            <div class="form-slide">
+                                <div class="section-header">
+                                    <span class="section-tag">Step 1 of 3</span>
+                                    <h2>Location &amp; Governing Jurisdiction</h2>
+                                </div>
+
+                                <!-- Location input, Find on Map, GPS button, and draggable map -->
+                                <div class="form-group">
+                                    <label for="location">Exact Incident Location *</label>
+                                    <div class="location-box">
+                                        <input type="text" id="location" placeholder="Type street/area name or click Detect Live Location" required>
+                                        <button type="button" id="searchAddressBtn" class="secondary-btn">Find on Map</button>
+                                        <button type="button" id="getLocationBtn" class="secondary-btn">Detect Live Location</button>
+                                    </div>
+
+                                    <!-- Hidden exact coordinates reserved strictly for authorities -->
+                                    <input type="hidden" id="authorityLat" name="authorityLat">
+                                    <input type="hidden" id="authorityLng" name="authorityLng">
+
+                                    <small id="locationStatus" class="hint">Type a street name and click "Find on Map", or click "Detect Live Location". Then drag the pin to the exact spot.</small>
+
+                                    <!-- Interactive draggable map -->
+                                    <div id="interactiveMap" class="interactive-map"></div>
+                                </div>
+
+                                <!-- Landmark fallback input -->
+                                <div class="form-group">
+                                    <label for="landmark">Nearest Landmark / Common Area *</label>
+                                    <input type="text" id="landmark" placeholder="Example: Opposite City Centre main gate, near SBI ATM or bus stop" required>
+                                    <small class="hint">Assists field personnel in locating the exact spot accurately, even if live GPS is unavailable.</small>
+                                </div>
+
+                                <!-- Area type and ward/pincode -->
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="areaType">Area / Local Body Type *</label>
+                                        <select id="areaType" required>
+                                            <option value="">-- Select Jurisdiction Type --</option>
+                                            <option value="corporation">Municipal Corporation (Metro / Big City)</option>
+                                            <option value="municipality">Municipality / Nagar Palika (Town)</option>
+                                            <option value="panchayat">Gram Panchayat (Rural / Village)</option>
+                                            <option value="highway">National / State Highway Authority</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="ward">Ward / Zone / Pincode *</label>
+                                        <input type="text" id="ward" placeholder="Example: Ward 14 or 713209" required>
+                                    </div>
+                                </div>
+
+                                <div class="slide-buttons single-right">
+                                    <button type="button" class="submit-btn nav-btn" id="nextToStep2">Next: Issue Details &rarr;</button>
+                                </div>
+                            </div>
+
+                            <!-- Slide 2: Issue details and routing -->
+                            <div class="form-slide">
+                                <div class="section-header">
+                                    <span class="section-tag">Step 2 of 3</span>
+                                    <h2>Grievance Details &amp; Routing</h2>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="category">Grievance Category *</label>
+                                        <select id="category" required>
+                                            <option value="">-- Select Grievance Category --</option>
+                                            <option value="roads">Road Infrastructure &amp; Surface Damage</option>
+                                            <option value="water">Potable Water Supply &amp; Distribution</option>
+                                            <option value="electricity">Public Lighting &amp; Electrical Distribution</option>
+                                            <option value="sanitation">Solid Waste Management &amp; Sanitation</option>
+                                            <option value="drainage">Stormwater Drainage &amp; Sewage</option>
+                                            <option value="general">General Civic Amenities</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Language selection -->
+                                    <div class="form-group">
+                                        <label for="language">Language of Report *</label>
+                                        <select id="language" required>
+                                            <option value="English">English</option>
+                                            <option value="Hindi">Hindi (हिन्दी)</option>
+                                            <option value="Bengali">Bengali (বাংলা)</option>
+                                            <option value="Tamil">Tamil (தமிழ்)</option>
+                                            <option value="Telugu">Telugu (తెలుగు)</option>
+                                            <option value="Marathi">Marathi (मराठी)</option>
+                                            <option value="Gujarati">Gujarati (ગુજરાતી)</option>
+                                            <option value="Kannada">Kannada (ಕನ್ನಡ)</option>
+                                            <option value="Malayalam">Malayalam (മലയാളം)</option>
+                                            <option value="Odia">Odia (ଓଡ଼ିଆ)</option>
+                                            <option value="Punjabi">Punjabi (ਪੰਜਾਬੀ)</option>
+                                            <option value="Other Regional Language">Other Regional Language</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <!-- Auto-assigned department -->
+                                <div class="form-group">
+                                    <label for="department">Designated Authority / Department</label>
+                                    <input type="text" id="department" value="Select Area Type & Category to auto-assign" readonly>
+                                </div>
+
+                                <!-- Severity level -->
+                                <div class="form-group">
+                                    <label>Severity Level *</label>
+                                    <div class="severity-options">
+                                        <label class="radio-box">
+                                            <input type="radio" name="severity" value="Low" required> Low
+                                        </label>
+                                        <label class="radio-box">
+                                            <input type="radio" name="severity" value="Medium"> Medium
+                                        </label>
+                                        <label class="radio-box">
+                                            <input type="radio" name="severity" value="Critical"> Critical (Safety Hazard)
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Grievance subject -->
+                                <div class="form-group">
+                                    <label for="title">Grievance Subject *</label>
+                                    <input type="text" id="title" placeholder="Write a short title in English or your local language" required>
+                                </div>
+
+                                <!-- Description with word counter -->
+                                <div class="form-group">
+                                    <label for="description">Detailed Description *</label>
+                                    <textarea id="description" rows="4" placeholder="Describe the issue clearly in English or your own local language (minimum 5 words)..." required></textarea>
+                                    <div class="word-counter-row">
+                                        <small id="wordCountHint" class="hint">Words: 0 / 5 minimum (max 250)</small>
+                                    </div>
+                                </div>
+
+                                <div class="slide-buttons">
+                                    <button type="button" class="secondary-btn nav-btn" id="backToStep1">&larr; Back</button>
+                                    <button type="button" class="submit-btn nav-btn" id="nextToStep3">Next: Add Evidence &rarr;</button>
+                                </div>
+                            </div>
+
+                            <!-- Slide 3: Media upload and submit -->
+                            <div class="form-slide">
+                                <div class="section-header">
+                                    <span class="section-tag">Step 3 of 3</span>
+                                    <h2>Photographic / Video Evidence</h2>
+                                </div>
+
+                                <!-- Required file upload and preview -->
+                                <div class="form-group">
+                                    <label for="media">Upload Photo or Video Proof *</label>
+                                    <input type="file" id="media" accept="image/*, video/*" required>
+                                    <small class="hint"><strong>Mandatory.</strong> Supported formats: JPG, PNG, MP4. Clear evidence helps authorities verify and act faster.</small>
+
+                                    <div id="mediaPreview" class="media-preview" style="display: none;">
+                                        <div class="preview-header">
+                                            <span class="hint"><strong>Selected Evidence Preview:</strong> <span id="mediaFileInfo"></span></span>
+                                            <button type="button" id="removeMediaBtn" class="remove-media-btn">Remove &amp; Choose Again</button>
+                                        </div>
+                                        <img id="imagePreview" src="" alt="Uploaded evidence preview" style="display: none;">
+                                        <video id="videoPreview" controls style="display: none;"></video>
+                                    </div>
+                                </div>
+
+                                <!-- Fair use notice -->
+                                <div class="summary-note">
+                                    <p><strong>Fair Use Notice:</strong> Submitting a report generates a unique Application ID with status <strong>Pending Review</strong>. Fake or spam reports can be rejected by authorities in a single click.</p>
+                                </div>
+
+                                <div class="slide-buttons">
+                                    <button type="button" class="secondary-btn nav-btn" id="backToStep2">&larr; Back</button>
+                                    <button type="submit" class="submit-btn nav-btn" id="submitGrievanceBtn">Submit Official Grievance</button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Guidance sidebar -->
+            <aside class="info-sidebar">
+                <div class="info-card">
+                    <h3>Write in Your Own Language</h3>
+                    <p>CivicVoice is built for citizens across India. You are welcome to describe your problem in <strong>English, Hindi, Bengali, Tamil, or any regional language</strong> you are comfortable with.</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>Why Location Comes First</h3>
+                    <p>Civic responsibilities differ across India&mdash;from <strong>Municipal Corporations</strong> to <strong>Municipalities</strong>, <strong>Gram Panchayats</strong>, or <strong>Highway Authorities</strong>. Selecting your area type ensures accurate routing.</p>
+                </div>
+
+                <div class="info-card">
+                    <h3>Community Priority &amp; Quality</h3>
+                    <ul>
+                        <li><strong>Upvoting:</strong> Other citizens facing the same issue can upvote your report to push it to the top.</li>
+                        <li><strong>Daily Limit:</strong> Citizens may submit up to <strong>5 reports per day</strong> to keep the system spam-free.</li>
+                    </ul>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Submission receipt (shown after submit) -->
+        <section id="resultCard" class="result-card" style="display: none;">
+            <h2>Grievance Registered Successfully</h2>
+            <p>Your report has been formally logged and routed to the designated local authority.</p>
+
+            <div class="receipt">
+                <p><strong>Application ID:</strong> <span id="appIdDisplay"></span></p>
+                <p><strong>Nearest Landmark:</strong> <span id="landmarkDisplay"></span></p>
+                <p><strong>Area / Jurisdiction:</strong> <span id="areaDisplay"></span></p>
+                <p><strong>Governing Authority:</strong> <span id="authorityDisplay"></span></p>
+                <p><strong>Assigned Department:</strong> <span id="deptDisplay"></span></p>
+                <p><strong>Execution Level:</strong> <span id="executionLevelDisplay"></span></p>
+                <p><strong>Language:</strong> <span id="languageDisplay"></span></p>
+                <p><strong>Category:</strong> <span id="categoryDisplay"></span></p>
+                <p><strong>Severity Level:</strong> <span id="severityDisplay"></span></p>
+                <p><strong>Current Status:</strong> <span id="statusDisplay" class="status-badge">Pending Review</span></p>
+            </div>
+
+            <div class="receipt-actions">
+                <button type="button" id="newReportBtn" class="secondary-btn">Register Another Grievance</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Leaflet interactive map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="report-an-issue.js"></script>
+</body>
+</html>
