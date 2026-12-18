@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CivicVoice: report problems in your area and track them until they are fixed.">
+  <meta name="theme-color" content="#062f34">
+  <title>CivicVoice</title>
+  <link rel="stylesheet" href="style.css">
+  <noscript>
+    <style>
+      .finale { display: flex !important; }
+      .network-loader, .intro-controls { display: none !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+
+  <div id="intro-overlay" class="intro-overlay is-buffering" aria-live="polite">
+
+    <video id="intro-video" class="intro-video" playsinline muted autoplay preload="auto">
+      <source src="animation_for_project1.mp4" type="video/mp4">
+    </video>
+
+    <div class="intro-scrim"></div>
+
+    <div id="network-loader" class="network-loader" role="status">
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="network-status-text">Loading video...</p>
+      <button type="button" id="continue-anyway-btn" class="intro-secondary-btn">
+        Open CivicVoice Now
+      </button>
+    </div>
+
+    <div class="intro-controls">
+      <button type="button" id="mute-btn" class="intro-chip-btn">Unmute</button>
+      <button type="button" id="skip-btn" class="intro-chip-btn">Skip</button>
+    </div>
+
+    <main id="finale" class="finale">
+      <div class="card">
+        <h1>CivicVoice</h1>
+        <p class="tagline">Report problems in your area and track them until they are fixed.</p>
+        <p class="tagline">Simple, transparent and open to everyone.</p>
+
+        <div class="buttons">
+          <a href="login.html" class="btn primary">Login</a>
+          <a href="signup.html" class="btn secondary">Sign Up</a>
+          <a href="app.html" id="guest-btn" class="btn ghost">Enter as Guest</a>
+        </div>
+
+        <p class="small">
+          <button type="button" id="replay-intro-btn" class="link-btn">Replay intro</button>
+        </p>
+
+        <footer class="card-footer">
+          <a href="../admin/index.html">Admin</a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div id="offline-screen" class="offline-screen" role="alert" hidden>
+    <div class="offline-card">
+      <div class="offline-icon-wrap">
+        <svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 8.8a15 15 0 0 1 20 0"/>
+          <path d="M5 12.5a10 10 0 0 1 14 0"/>
+          <path d="M8.5 16.2a5 5 0 0 1 7 0"/>
+          <circle cx="12" cy="19.5" r="1" fill="currentColor"/>
+          <line x1="3" y1="3" x2="21" y2="21"/>
+        </svg>
+      </div>
+      <h2>No internet connection</h2>
+      <p>Please check your Wi-Fi or mobile data, then try again.</p>
+      <button type="button" id="retry-btn" class="btn primary retry-btn">Try again</button>
+      <p class="offline-hint">We will reconnect automatically when you are back online.</p>
+    </div>
+  </div>
+
+  <script>
+    const PLAY_ONCE_PER_TAB = true;
+
+    const overlay = document.getElementById("intro-overlay");
+    const video = document.getElementById("intro-video");
+    const statusText = document.getElementById("network-status-text");
+    const continueBtn = document.getElementById("continue-anyway-btn");
+    const muteBtn = document.getElementById("mute-btn");
+    const skipBtn = document.getElementById("skip-btn");
+    const offlineScreen = document.getElementById("offline-screen");
+    const retryBtn = document.getElementById("retry-btn");
+    const guestBtn = document.getElementById("guest-btn");
+    const replayBtn = document.getElementById("replay-intro-btn");
+
+    let finished = false;
+
+    function setBuffering(on, message) {
+      if (finished) return;
+      overlay.classList.toggle("is-buffering", on);
+      if (message) statusText.textContent = message;
+    }
+
+    function finishIntro(reason, remember) {
+      if (finished) return;
+      finished = true;
+      console.log("[intro] finished:", reason);
+      if (remember) {
+        try { sessionStorage.setItem("civicIntroSeen", "1"); } catch (e) {}
+      }
+      video.pause();
+      offlineScreen.hidden = true;
+      overlay.classList.remove("is-buffering");
+      overlay.classList.add("is-finished");
+    }
+
+    function showOffline() {
+      if (finished) return;
+      video.pause();
+      offlineScreen.hidden = false;
+    }
+
+    muteBtn.addEventListener("click", () => {
+      video.muted = !video.muted;
+      muteBtn.textContent = video.muted ? "Unmute" : "Mute";
+    });
+    skipBtn.addEventListener("click", () => finishIntro("skip button", true));
+    continueBtn.addEventListener("click", () => finishIntro("open now button", false));
+
+    guestBtn?.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem("civicvoice_user_mode", "guest");
+        sessionStorage.removeItem("civicvoice_token");
+      } catch (e) {}
+    });
+
+    replayBtn?.addEventListener("click", () => {
+      try { sessionStorage.removeItem("civicIntroSeen"); } catch (e) {}
+      window.location.reload();
+    });
+
+    retryBtn.addEventListener("click", () => {
+      retryBtn.textContent = "Checking...";
+      retryBtn.disabled = true;
+      setTimeout(() => {
+        if (navigator.onLine) {
+          window.location.reload();
+        } else {
+          retryBtn.textContent = "Still offline. Try again";
+          retryBtn.disabled = false;
+        }
+      }, 700);
+    });
+
+    window.addEventListener("offline", showOffline);
+    window.addEventListener("online", () => {
+      offlineScreen.hidden = true;
+      retryBtn.textContent = "Try again";
+      retryBtn.disabled = false;
+      if (finished) return;
+      setBuffering(true, "Back online. Resuming video...");
+      video.play().catch(() => {});
+    });
+
+    let seen = false;
+    try { seen = PLAY_ONCE_PER_TAB && sessionStorage.getItem("civicIntroSeen") === "1"; } catch (e) {}
+
+    if (seen) {
+      finished = true;
+      overlay.classList.remove("is-buffering");
+      overlay.classList.add("is-finished");
+      const showLastFrame = () => {
+        video.pause();
+        try { video.currentTime = Math.max(0, video.duration - 0.1); } catch (e) {}
+      };
+      video.addEventListener("loadedmetadata", showLastFrame);
+      if (video.readyState >= 1) showLastFrame();
+    } else {
+      video.addEventListener("waiting", () => { if (video.readyState < 3) setBuffering(true, "Slow network, buffering video..."); });
+      video.addEventListener("stalled", () => { if (video.readyState < 3) setBuffering(true, "Network is taking too long..."); });
+      video.addEventListener("canplay", () => { if (navigator.onLine) setBuffering(false); });
+      video.addEventListener("playing", () => setBuffering(false));
+      video.addEventListener("ended", () => finishIntro("video ended", true));
+      video.addEventListener("error", () => {
+        if (!navigator.onLine) { showOffline(); return; }
+        const code = video.error ? video.error.code : "unknown";
+        console.error("[intro] video failed to load (code " + code + "). Is animation_for_project1.mp4 in the same folder as index.html?");
+        setBuffering(true, "Could not load the animation.");
+      });
+
+      if (!navigator.onLine) {
+        showOffline();
+      } else {
+        video.play().catch(() => finishIntro("browser blocked autoplay", false));
+      }
+    }
+  </script>
+</body>
+</html>
