@@ -2,27 +2,32 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/user.model");
 const asyncHandler = require("../utils/asyncHandler");
 
-const protect = asyncHandler(async(req,res,next) => {
-    const authHeader = req.headers.authorization;
+const protect = asyncHandler(async (req, res, next) => {
+  const authHeader = req.headers.authorization;
 
-    if(!authHeader || !authHeader.startsWith("Bearer")) {
-        res.status(401);
-        throw new Error("Please login first.");
-    }
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    res.status(401);
+    throw new Error("Please login first.");
+  }
 
-    const token = authHeader.split("")[1];
+  const token = authHeader.split(" ")[1];
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+  if (!token) {
+    res.status(401);
+    throw new Error("Please login first.");
+  }
 
-    const user = await User.findById(decoded.id);
+  const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    if(!user) {
-        res.status(401);
-        throw new Error("User no longer exists.");
-    }
+  const user = await User.findById(decoded.id);
 
-    req.user = user;
-    next();
+  if (!user) {
+    res.status(401);
+    throw new Error("User no longer exists.");
+  }
+
+  req.user = user;
+  next();
 });
 
 module.exports = protect;

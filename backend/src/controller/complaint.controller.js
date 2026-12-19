@@ -1,4 +1,3 @@
-
 const { randomUUID } = require("crypto");
 
 const Complaint = require("../models/complaint.model");
@@ -6,7 +5,6 @@ const Department = require("../models/department.model");
 const User = require("../models/user.model");
 const imagekit = require("../utils/imagekit");
 const asyncHandler = require("../utils/asyncHandler");
-const createNotification = require("../utils/createNotification");
 
 // CREATE COMPLAINT
 const createComplaint = asyncHandler(async (req, res) => {
@@ -14,8 +12,13 @@ const createComplaint = asyncHandler(async (req, res) => {
     title,
     description,
     category,
+    severity,
+    language,
     departmentId,
     address,
+    landmark,
+    areaType,
+    ward,
     city,
     longitude,
     latitude,
@@ -63,6 +66,13 @@ const createComplaint = asyncHandler(async (req, res) => {
   let imageData = {};
 
   if (req.file) {
+    if (!imagekit) {
+      res.status(503);
+      throw new Error(
+        "Image upload service is not configured yet. Submit without an image or add ImageKit keys."
+      );
+    }
+
     const uploadedImage = await imagekit.upload({
       file: req.file.buffer,
       fileName: `${Date.now()}-${req.file.originalname.replace(/[^a-zA-Z0-9._-]/g, "_")}`,
@@ -80,10 +90,15 @@ const createComplaint = asyncHandler(async (req, res) => {
     title,
     description,
     category,
+    severity: severity || "Medium",
+    language: language || "English",
     citizen: req.user._id,
     department: department ? department._id : null,
     location: {
       address,
+      landmark: landmark || "",
+      areaType: areaType || "",
+      ward: ward || "",
       city,
       coordinates: [lng, lat],
     },
@@ -133,10 +148,10 @@ const getMyComplaints = asyncHandler(async (req, res) => {
 // GET SINGLE COMPLAINT
 const getComplaintById = asyncHandler(async (req, res) => {
   const complaint = await Complaint.findById(req.params.id)
-    .populate("citizen", "name email")
+    .populate("citizen", "Fullname email")
     .populate("department", "name city")
-    .populate("assignedOfficer", "name email")
-    .populate("assignedWorker", "name email");
+    .populate("assignedOfficer", "Fullname email")
+    .populate("assignedWorker", "Fullname email");
 
   if (!complaint) {
     res.status(404);
@@ -144,11 +159,11 @@ const getComplaintById = asyncHandler(async (req, res) => {
   }
 
   const isOwner =
-    complaint.citizen._id.toString() === req.user._id.toString();
+    complaint.citizen?._id?.toString() === req.user._id.toString();
 
   const isAssigned =
-    complaint.assignedOfficer?._id.toString() === req.user._id.toString() ||
-    complaint.assignedWorker?._id.toString() === req.user._id.toString();
+    complaint.assignedOfficer?._id?.toString() === req.user._id.toString() ||
+    complaint.assignedWorker?._id?.toString() === req.user._id.toString();
 
   if (!isOwner && !isAssigned && req.user.role !== "admin") {
     res.status(403);
@@ -235,7 +250,7 @@ const getNearbyWorkers = asyncHandler(async (req, res) => {
         $maxDistance: 10000,
       },
     },
-  }).select("name department availability location");
+  }).select("Fullname department availability location");
 
   res.json({
     success: true,

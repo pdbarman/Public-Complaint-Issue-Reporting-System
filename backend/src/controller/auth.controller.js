@@ -1,58 +1,51 @@
-
 const jwt = require("jsonwebtoken");
 const User = require("../models/user.model");
 const asyncHandler = require("../utils/asyncHandler");
 
-const generateToken = (id) => {
-  return jwt.sign(
-    { id },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
-  );
+const signToken = (id) => {
+  return jwt.sign({ id }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRES_IN || "7d",
+  });
 };
 
-// REGISTER CITIZEN
+// REGISTER (SIGNUP)
 const register = asyncHandler(async (req, res) => {
-  const { name, email, password, phone, city } = req.body;
+  const { Fullname, email, password } = req.body;
 
-  if (!name || !email || !password || !city) {
+  if (!Fullname || !email || !password) {
     res.status(400);
-    throw new Error("Please fill all required fields.");
+    throw new Error("All fields are required.");
   }
 
-  if (password.length < 8) {
+  if (password.length < 6) {
     res.status(400);
-    throw new Error("Password must contain at least 8 characters.");
+    throw new Error("Password must be at least 6 characters.");
   }
 
-  const existingUser = await User.findOne({
-    email: email.toLowerCase(),
-  });
+  const normalizedEmail = email.toLowerCase().trim();
+  const existingUser = await User.findOne({ email: normalizedEmail });
 
   if (existingUser) {
     res.status(409);
-    throw new Error("Email already registered.");
+    throw new Error("Email is already registered.");
   }
 
   const user = await User.create({
-    name,
-    email,
+    Fullname: Fullname.trim(),
+    email: normalizedEmail,
     password,
-    phone,
-    city,
-    role: "citizen",
   });
+
+  const token = signToken(user._id);
 
   res.status(201).json({
     success: true,
-    message: "Registration successful.",
-    token: generateToken(user._id),
+    message: "Account created successfully!",
+    token,
     user: {
       id: user._id,
-      name: user.name,
+      Fullname: user.Fullname,
       email: user.email,
-      role: user.role,
-      city: user.city,
     },
   });
 });
@@ -66,35 +59,44 @@ const login = asyncHandler(async (req, res) => {
     throw new Error("Email and password are required.");
   }
 
-  const user = await User.findOne({
-    email: email.toLowerCase(),
-  }).select("+password");
+  const normalizedEmail = email.toLowerCase().trim();
+  const user = await User.findOne({ email: normalizedEmail });
 
-  if (!user || !(await user.comparePassword(password))) {
+  if (!user) {
     res.status(401);
     throw new Error("Invalid email or password.");
   }
 
-  res.json({
+  const isMatch = await user.comparePassword(password);
+
+  if (!isMatch) {
+    res.status(401);
+    throw new Error("Invalid email or password.");
+  }
+
+  const token = signToken(user._id);
+
+  res.status(200).json({
     success: true,
-    message: "Login successful.",
-    token: generateToken(user._id),
+    message: "Login successful!",
+    token,
     user: {
       id: user._id,
-      name: user.name,
+      Fullname: user.Fullname,
       email: user.email,
-      role: user.role,
-      city: user.city,
-      department: user.department,
     },
   });
 });
 
-// GET LOGGED-IN USER
+// GET CURRENT USER
 const getMe = asyncHandler(async (req, res) => {
-  res.json({
+  res.status(200).json({
     success: true,
-    user: req.user,
+    user: {
+      id: req.user._id,
+      Fullname: req.user.Fullname,
+      email: req.user.email,
+    },
   });
 });
 

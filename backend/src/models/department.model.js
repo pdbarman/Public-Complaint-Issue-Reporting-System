@@ -1,23 +1,25 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const departmentSchema = new mongoose.Schema({
-    departmentName: {
-        type: String,
-        required: true,
+const departmentSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+      trim: true,
     },
-
     description: {
-        type: String,
-        default: "",
+      type: String,
+      default: "",
     },
     city: {
-        type: String,
-        required: true,
+      type: String,
+      required: true,
+      trim: true,
     },
-},
-{timestamps: true}
+  },
+  { timestamps: true }
 );
 
-departmentSchema.index({ departmentName: 1, city: 1 }, { unique: true });
+departmentSchema.index({ name: 1, city: 1 }, { unique: true });
 
-module.exports = mongoose.model('Department', departmentSchema);
+module.exports = mongoose.model("Department", departmentSchema);

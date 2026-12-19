@@ -207,7 +207,7 @@
                                 <!-- Required file upload and preview -->
                                 <div class="form-group">
                                     <label for="media">Upload Photo or Video Proof *</label>
-                                    <input type="file" id="media" accept="image/*, video/*" required>
+                                   <input type="file" id="media" accept="image/jpeg, image/png, image/webp" required>
                                     <small class="hint"><strong>Mandatory.</strong> Supported formats: JPG, PNG, MP4. Clear evidence helps authorities verify and act faster.</small>
 
                                     <div id="mediaPreview" class="media-preview" style="display: none;">
@@ -216,7 +216,6 @@
                                             <button type="button" id="removeMediaBtn" class="remove-media-btn">Remove &amp; Choose Again</button>
                                         </div>
                                         <img id="imagePreview" src="" alt="Uploaded evidence preview" style="display: none;">
-                                        <video id="videoPreview" controls style="display: none;"></video>
                                     </div>
                                 </div>
 

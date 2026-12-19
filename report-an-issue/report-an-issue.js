@@ -1,3 +1,6 @@
+// Match this to the port your Express server runs on (e.g., 3000 or 5000)
+const API_BASE_URL = "http://localhost:3000";
+
 // Submission and word count limits
 const DAILY_LIMIT = 5;
 const MIN_WORDS = 5;
@@ -456,8 +459,21 @@ removeMediaBtn.addEventListener("click", function () {
     mediaFileInfo.textContent = "";
 });
 
-// Handles form submission, saves report, and shows receipt
-reportForm.addEventListener("submit", function (event) {
+// Maps HTML <select id="category"> values -> MongoDB enum values
+function mapCategoryToBackend(htmlValue) {
+    const categoryMap = {
+        roads: "road",
+        water: "water",
+        electricity: "electricity",
+        sanitation: "garbage",
+        drainage: "drainage",
+        general: "other",
+    };
+    return categoryMap[htmlValue] || "other";
+}
+
+// Handles form submission via FormData to Express/Multer/ImageKit backend
+reportForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     if (getTodaySubmissionCount() >= DAILY_LIMIT) {
@@ -466,12 +482,16 @@ reportForm.addEventListener("submit", function (event) {
     }
 
     if (mediaInput.files.length === 0) {
-        alert("Please upload at least one photo or video as proof before submitting.");
+        alert("Please upload at least one photo as proof before submitting.");
         return;
     }
 
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const appId = "CV-2026-" + randomNum;
+    const token = localStorage.getItem("civicvoice_token");
+    if (!token) {
+        alert("Please login first before submitting a grievance.");
+        return;
+    }
+
     const selectedSeverity = document.querySelector('input[name="severity"]:checked').value;
     const areaText = areaTypeSelect.options[areaTypeSelect.selectedIndex].text;
     const catText = categorySelect.options[categorySelect.selectedIndex].text;
@@ -479,49 +499,77 @@ reportForm.addEventListener("submit", function (event) {
     const authorityName = getGoverningAuthority(areaTypeSelect.value, wardInput.value, locationInput.value);
     const executionLevel = getExecutionLevel(areaTypeSelect.value);
 
-    // Save report object in localStorage (with exact GPS reserved inside authorityCoords)
-    const newReport = {
-        id: appId,
-        location: locationInput.value.trim(),
-        authorityCoords: {
-            lat: authorityLatInput.value || null,
-            lng: authorityLngInput.value || null
-        },
-        landmark: landmarkInput.value.trim(),
-        areaType: areaText,
-        ward: wardInput.value.trim(),
-        authority: authorityName,
-        category: catText,
-        language: selectedLanguage,
-        department: departmentInput.value,
-        executionLevel: executionLevel,
-        severity: selectedSeverity,
-        title: titleInput.value.trim(),
-        description: descriptionInput.value.trim(),
-        mediaFileName: mediaInput.files[0].name,
-        status: "Pending Review",
-        votes: 0,
-        dateKey: getTodayKey()
-    };
+    // Fallback to map pin marker coordinates if hidden inputs weren't set
+    const pinPos = pinMarker.getLatLng();
+    const lat = authorityLatInput.value || pinPos.lat.toFixed(6);
+    const lng = authorityLngInput.value || pinPos.lng.toFixed(6);
 
-    const reports = getSavedReports();
-    reports.push(newReport);
-    localStorage.setItem("civicVoiceReports", JSON.stringify(reports));
+    // Build FormData matching complaint.controller.js + upload.single("image")
+    const formData = new FormData();
+    formData.append("title", titleInput.value.trim());
+    formData.append("description", descriptionInput.value.trim());
+    formData.append("category", mapCategoryToBackend(categorySelect.value));
+    formData.append("severity", selectedSeverity);
+    formData.append("language", selectedLanguage);
+    formData.append("address", `${locationInput.value.trim()} (Near ${landmarkInput.value.trim()})`);
+    formData.append("landmark", landmarkInput.value.trim());
+    formData.append("areaType", areaText);
+    formData.append("ward", wardInput.value.trim());
+    formData.append("city", wardInput.value.trim()); // Backend requires `city`
+    formData.append("latitude", lat);
+    formData.append("longitude", lng);
+    formData.append("image", mediaInput.files[0]); // Matches upload.single("image")
 
-    // Populate confirmation receipt
-    document.getElementById("appIdDisplay").textContent = appId;
-    document.getElementById("landmarkDisplay").textContent = landmarkInput.value.trim();
-    document.getElementById("areaDisplay").textContent = areaText + " (" + wardInput.value.trim() + ")";
-    document.getElementById("authorityDisplay").textContent = authorityName;
-    document.getElementById("deptDisplay").textContent = departmentInput.value;
-    document.getElementById("executionLevelDisplay").textContent = executionLevel;
-    document.getElementById("languageDisplay").textContent = selectedLanguage;
-    document.getElementById("categoryDisplay").textContent = catText;
-    document.getElementById("severityDisplay").textContent = selectedSeverity;
+    submitBtn.disabled = true;
+    const originalBtnText = submitBtn.textContent;
+    submitBtn.textContent = "Submitting...";
 
-    updateDailyLimitUI();
-    pageLayout.style.display = "none";
-    resultCard.style.display = "block";
+    try {
+        const response = await fetch(`${API_BASE_URL}/api/complaints`, {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                // Do NOT set Content-Type manually for FormData; browser adds boundary automatically
+            },
+            body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            alert(data.message || "Failed to submit grievance. Please try again.");
+            return;
+        }
+
+        const savedComplaint = data.complaint;
+
+        // Track daily count locally in localStorage so quota UI updates right away
+        const reports = getSavedReports();
+        reports.push({ id: savedComplaint.complaintId, dateKey: getTodayKey() });
+        localStorage.setItem("civicVoiceReports", JSON.stringify(reports));
+
+        // Populate confirmation receipt using backend response
+        document.getElementById("appIdDisplay").textContent = savedComplaint.complaintId;
+        document.getElementById("landmarkDisplay").textContent = landmarkInput.value.trim();
+        document.getElementById("areaDisplay").textContent = areaText + " (" + wardInput.value.trim() + ")";
+        document.getElementById("authorityDisplay").textContent = authorityName;
+        document.getElementById("deptDisplay").textContent = departmentInput.value;
+        document.getElementById("executionLevelDisplay").textContent = executionLevel;
+        document.getElementById("languageDisplay").textContent = selectedLanguage;
+        document.getElementById("categoryDisplay").textContent = catText;
+        document.getElementById("severityDisplay").textContent = selectedSeverity;
+        document.getElementById("statusDisplay").textContent = savedComplaint.status || "Pending Review";
+
+        updateDailyLimitUI();
+        pageLayout.style.display = "none";
+        resultCard.style.display = "block";
+    } catch (error) {
+        console.error("Submission error:", error);
+        alert("Could not reach the server. Please make sure the backend is running.");
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalBtnText;
+    }
 });
 
 // Resets form to submit another grievance
