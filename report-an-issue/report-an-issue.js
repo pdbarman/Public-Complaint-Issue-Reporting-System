@@ -4,6 +4,20 @@ const MIN_WORDS = 5;
 const MAX_WORDS = 250;
 const MIN_UNIQUE_WORDS = 4;
 
+// Shared storage keys (synced with citizen.js & dashboard/script.js)
+const STORAGE_KEYS = {
+    RAW_REPORTS: "civicVoiceReports",
+    ISSUES: "civicvoice_my_issues",
+    AWARDED_REPORTS: "civicvoice_awarded_reports"
+};
+
+const CURRENT_USER = {
+    id: "you",
+    name: "You"
+};
+
+const SUBMIT_POINTS = 50;
+
 // Main page elements
 const slidesTrack = document.getElementById("slidesTrack");
 const reportForm = document.getElementById("reportForm");
@@ -178,7 +192,21 @@ document.getElementById("getLocationBtn").addEventListener("click", function () 
     );
 });
 
-// Returns today's date as YYYY-MM-DD
+// Safe JSON helpers
+function readJSON(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+    } catch (error) {
+        return fallback;
+    }
+}
+
+function writeJSON(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+}
+
+// Returns today's date as YYYY-M-D (matches dashboard/script.js daily quota check)
 function getTodayKey() {
     const today = new Date();
     return today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
@@ -186,11 +214,87 @@ function getTodayKey() {
 
 // Loads saved reports from localStorage
 function getSavedReports() {
-    const raw = localStorage.getItem("civicVoiceReports");
-    if (!raw) {
-        return [];
+    const parsed = readJSON(STORAGE_KEYS.RAW_REPORTS, []);
+    return Array.isArray(parsed) ? parsed : [];
+}
+
+// Generates a unique report ID that does not collide with existing reports
+function generateUniqueReportId(existingReports, existingIssues) {
+    const usedIds = new Set();
+    existingReports.forEach((r) => {
+        if (r && r.id) usedIds.add(String(r.id));
+    });
+    existingIssues.forEach((i) => {
+        if (i && i.id) usedIds.add(String(i.id));
+    });
+
+    let appId = "";
+    let attempts = 0;
+    do {
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
+        appId = "CV-2026-" + randomNum;
+        attempts += 1;
+    } while (usedIds.has(appId) && attempts < 25);
+
+    return appId;
+}
+
+// Syncs newly submitted report into civicvoice_my_issues + marks submission points once
+function syncReportToSharedStore(report) {
+    const issues = readJSON(STORAGE_KEYS.ISSUES, []);
+    const safeIssues = Array.isArray(issues) ? issues : [];
+    const alreadyInIssues = safeIssues.some((item) => item && item.id === report.id);
+
+    const latNum = report.authorityCoords && report.authorityCoords.lat !== null
+        ? Number(report.authorityCoords.lat)
+        : NaN;
+    const lngNum = report.authorityCoords && report.authorityCoords.lng !== null
+        ? Number(report.authorityCoords.lng)
+        : NaN;
+    const coords = Number.isFinite(latNum) && Number.isFinite(lngNum) ? [latNum, lngNum] : null;
+
+    if (!alreadyInIssues) {
+        const syncedIssue = {
+            id: report.id,
+            title: report.title,
+            category: report.categoryKey || "general",
+            categoryLabel: report.category,
+            desc: report.description,
+            location: report.ward ? report.location + " (" + report.ward + ")" : report.location,
+            coords: coords,
+            authorityCoords: report.authorityCoords,
+            department: report.department,
+            status: "Pending",
+            upvotes: 0,
+            votes: 0,
+            upvoted: false,
+            upvotedByMe: false,
+            authorId: CURRENT_USER.id,
+            authorName: CURRENT_USER.name,
+            date: report.date,
+            timestamp: report.timestamp,
+            scope: "area"
+        };
+
+        safeIssues.unshift(syncedIssue);
+        writeJSON(STORAGE_KEYS.ISSUES, safeIssues);
     }
-    return JSON.parse(raw);
+
+    const awarded = readJSON(STORAGE_KEYS.AWARDED_REPORTS, []);
+    const awardedSet = new Set(Array.isArray(awarded) ? awarded : []);
+    if (!awardedSet.has(report.id)) {
+        awardedSet.add(report.id);
+        writeJSON(STORAGE_KEYS.AWARDED_REPORTS, Array.from(awardedSet));
+
+        const lbBase = readJSON("civicvoice_leaderboard_base", null);
+        if (Array.isArray(lbBase)) {
+            const me = lbBase.find((u) => u && u.id === CURRENT_USER.id);
+            if (me) {
+                me.basePoints = Math.max(0, Number(me.basePoints || 0) + SUBMIT_POINTS);
+                writeJSON("civicvoice_leaderboard_base", lbBase);
+            }
+        }
+    }
 }
 
 // Counts reports submitted today
@@ -199,7 +303,7 @@ function getTodaySubmissionCount() {
     const todayKey = getTodayKey();
     let count = 0;
     for (let i = 0; i < reports.length; i++) {
-        if (reports[i].dateKey === todayKey) {
+        if (reports[i] && reports[i].dateKey === todayKey) {
             count = count + 1;
         }
     }
@@ -456,7 +560,7 @@ removeMediaBtn.addEventListener("click", function () {
     mediaFileInfo.textContent = "";
 });
 
-// Handles form submission, saves report, and shows receipt
+// Handles form submission, saves report, syncs stores, and shows receipt
 reportForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
@@ -470,27 +574,42 @@ reportForm.addEventListener("submit", function (event) {
         return;
     }
 
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const appId = "CV-2026-" + randomNum;
+    const existingReports = getSavedReports();
+    const existingIssues = readJSON(STORAGE_KEYS.ISSUES, []);
+    const appId = generateUniqueReportId(
+        existingReports,
+        Array.isArray(existingIssues) ? existingIssues : []
+    );
+
     const selectedSeverity = document.querySelector('input[name="severity"]:checked').value;
     const areaText = areaTypeSelect.options[areaTypeSelect.selectedIndex].text;
+    const catKey = categorySelect.value;
     const catText = categorySelect.options[categorySelect.selectedIndex].text;
     const selectedLanguage = languageSelect.value;
     const authorityName = getGoverningAuthority(areaTypeSelect.value, wardInput.value, locationInput.value);
     const executionLevel = getExecutionLevel(areaTypeSelect.value);
+    const now = Date.now();
+    const formattedDate = new Date(now).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+    });
 
-    // Save report object in localStorage (with exact GPS reserved inside authorityCoords)
+    const latVal = authorityLatInput.value !== "" ? Number(authorityLatInput.value) : null;
+    const lngVal = authorityLngInput.value !== "" ? Number(authorityLngInput.value) : null;
+
     const newReport = {
         id: appId,
         location: locationInput.value.trim(),
         authorityCoords: {
-            lat: authorityLatInput.value || null,
-            lng: authorityLngInput.value || null
+            lat: Number.isFinite(latVal) ? latVal : null,
+            lng: Number.isFinite(lngVal) ? lngVal : null
         },
         landmark: landmarkInput.value.trim(),
         areaType: areaText,
         ward: wardInput.value.trim(),
         authority: authorityName,
+        categoryKey: catKey,
         category: catText,
         language: selectedLanguage,
         department: departmentInput.value,
@@ -501,12 +620,19 @@ reportForm.addEventListener("submit", function (event) {
         mediaFileName: mediaInput.files[0].name,
         status: "Pending Review",
         votes: 0,
+        upvotes: 0,
+        upvoted: false,
+        upvotedByMe: false,
+        authorId: CURRENT_USER.id,
+        authorName: CURRENT_USER.name,
+        date: formattedDate,
+        timestamp: now,
         dateKey: getTodayKey()
     };
 
-    const reports = getSavedReports();
-    reports.push(newReport);
-    localStorage.setItem("civicVoiceReports", JSON.stringify(reports));
+    existingReports.push(newReport);
+    writeJSON(STORAGE_KEYS.RAW_REPORTS, existingReports);
+    syncReportToSharedStore(newReport);
 
     // Populate confirmation receipt
     document.getElementById("appIdDisplay").textContent = appId;

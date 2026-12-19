@@ -12,6 +12,15 @@
 
     <!-- Portal header -->
     <header class="navbar">
+        <a
+            href="../citizen-module/citizen.html"
+            id="smartBackBtn"
+            class="secondary-btn"
+            style="text-decoration: none; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;"
+            aria-label="Go back"
+        >
+            &larr; <span id="smartBackLabel">Back to Citizen Portal</span>
+        </a>
         <div class="logo">CivicVoice</div>
         <p class="header-tagline">Voice your civic problems directly to the concerned authorities &mdash; easily, transparently, and hassle-free.</p>
     </header>
@@ -286,5 +295,26 @@
     <!-- Leaflet interactive map JS -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="report-an-issue.js"></script>
+    <script>
+        (function configureConditionalBackButton() {
+            const backBtn = document.getElementById("smartBackBtn");
+            const backLabel = document.getElementById("smartBackLabel");
+            if (!backBtn) return;
+
+            const params = new URLSearchParams(window.location.search);
+            const fromParam = (params.get("from") || "").toLowerCase();
+            const cameFromDashboard =
+                fromParam === "dashboard" ||
+                document.referrer.toLowerCase().includes("dashboard");
+
+            if (cameFromDashboard) {
+                backBtn.href = "../dashboard/public.html";
+                if (backLabel) backLabel.textContent = "Back to Dashboard";
+            } else {
+                backBtn.href = "../citizen-module/citizen.html";
+                if (backLabel) backLabel.textContent = "Back to Citizen Portal";
+            }
+        })();
+    </script>
 </body>
 </html>

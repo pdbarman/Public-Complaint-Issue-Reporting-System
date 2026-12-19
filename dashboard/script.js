@@ -1,3 +1,11 @@
+// ==================== STORAGE KEYS ====================
+const STORAGE_KEYS = {
+  ISSUES: "civicvoice_my_issues",
+  RAW_REPORTS: "civicVoiceReports",
+};
+
+const DAILY_LIMIT = 5;
+
 // ==================== ELEMENTS ====================
 const issuesList = document.getElementById("myIssuesList");
 const statusFilter = document.getElementById("statusFilter");
@@ -16,6 +24,8 @@ const progressCountEl = document.getElementById("progressCount");
 const resolvedCountEl = document.getElementById("resolvedCount");
 const totalUpvotesEl = document.getElementById("totalUpvotes");
 const resolutionRateEl = document.getElementById("resolutionRate");
+const quotaTextEl = document.getElementById("quotaText");
+const quotaFillEl = document.getElementById("quotaFill");
 const chartEmptyMsg = document.getElementById("chartEmptyMsg");
 const chartCenterText = document.getElementById("chartCenterText");
 const chartTotalNum = document.getElementById("chartTotalNum");
@@ -38,6 +48,8 @@ const DEFAULT_ISSUES = [
     status: "In Progress",
     upvotes: 18,
     upvoted: false,
+    upvotedByMe: false,
+    authorId: "other-user",
     date: "17 Dec 2026",
     timestamp: 1765929600000,
     eta: "20 Dec 2026",
@@ -54,6 +66,8 @@ const DEFAULT_ISSUES = [
     status: "Pending",
     upvotes: 11,
     upvoted: false,
+    upvotedByMe: false,
+    authorId: "other-user",
     date: "16 Dec 2026",
     timestamp: 1765843200000,
     eta: "21 Dec 2026",
@@ -70,6 +84,8 @@ const DEFAULT_ISSUES = [
     status: "Resolved",
     upvotes: 24,
     upvoted: false,
+    upvotedByMe: false,
+    authorId: "other-user",
     date: "12 Dec 2026",
     timestamp: 1765497600000,
     eta: "Completed",
@@ -98,7 +114,102 @@ const RECENT_ACTIVITIES = [
   },
 ];
 
-let myIssues = JSON.parse(localStorage.getItem("civicvoice_my_issues")) || [];
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function normalizeStatus(raw) {
+  const val = String(raw || "").toLowerCase();
+  if (val.includes("progress")) return "In Progress";
+  if (val.includes("resolv") || val.includes("close")) return "Resolved";
+  return "Pending";
+}
+
+function normalizeDashboardIssue(raw, index = 0) {
+  const coords = Array.isArray(raw.coords)
+    ? raw.coords
+    : raw.authorityCoords && raw.authorityCoords.lat && raw.authorityCoords.lng
+      ? [Number(raw.authorityCoords.lat), Number(raw.authorityCoords.lng)]
+      : null;
+
+  const isUpvoted = Boolean(raw.upvoted ?? raw.upvotedByMe ?? false);
+
+  return {
+    id: raw.id || `CV-${3000 + index}`,
+    title: raw.title || "Civic Grievance",
+    category: raw.category || "General Civic Amenities",
+    department: raw.department || "Municipal Authority",
+    location: raw.ward ? `${raw.location} (${raw.ward})` : raw.location || "Local Area",
+    coords,
+    desc: raw.desc || raw.description || "",
+    status: normalizeStatus(raw.status),
+    upvotes: Number(raw.upvotes ?? raw.votes ?? 0),
+    upvoted: isUpvoted,
+    upvotedByMe: isUpvoted,
+    authorId: raw.authorId || "you",
+    date:
+      raw.date ||
+      new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+    timestamp: Number(raw.timestamp) || Date.now() + index,
+    eta: raw.eta || "Under Review",
+    remark:
+      raw.remark ||
+      "Your report has been received and is awaiting officer assignment.",
+  };
+}
+
+function loadAndSyncIssues() {
+  let issues = readJSON(STORAGE_KEYS.ISSUES, null);
+  if (!Array.isArray(issues) || issues.length === 0) {
+    issues = DEFAULT_ISSUES.map((item, idx) => normalizeDashboardIssue(item, idx));
+  } else {
+    issues = issues.map((item, idx) => normalizeDashboardIssue(item, idx));
+  }
+
+  const rawReports = readJSON(STORAGE_KEYS.RAW_REPORTS, []);
+  const existingIds = new Set(issues.map((i) => i.id));
+
+  if (Array.isArray(rawReports)) {
+    rawReports.forEach((rep, idx) => {
+      if (!rep || !rep.id || existingIds.has(rep.id)) return;
+      issues.unshift(normalizeDashboardIssue(rep, idx));
+      existingIds.add(rep.id);
+    });
+  }
+
+  localStorage.setItem(STORAGE_KEYS.ISSUES, JSON.stringify(issues));
+  return issues;
+}
+
+function getTodayKey() {
+  const today = new Date();
+  return `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+}
+
+function updateDailyQuotaUI() {
+  if (!quotaTextEl || !quotaFillEl) return;
+  const rawReports = readJSON(STORAGE_KEYS.RAW_REPORTS, []);
+  const todayKey = getTodayKey();
+  const usedToday = Array.isArray(rawReports)
+    ? rawReports.filter((r) => r && r.dateKey === todayKey).length
+    : 0;
+  const remaining = Math.max(0, DAILY_LIMIT - usedToday);
+  const pct = Math.round((remaining / DAILY_LIMIT) * 100);
+
+  quotaTextEl.textContent = `${remaining} / ${DAILY_LIMIT}`;
+  quotaFillEl.style.width = `${pct}%`;
+}
+
+let myIssues = loadAndSyncIssues();
 
 let pieChart = null;
 let activeMapFilter = "all";
@@ -135,13 +246,10 @@ function animateValue(el, target, suffix = "") {
 const DEFAULT_CENTER = [23.5367, 87.3119];
 const map = L.map("issueMap").setView(DEFAULT_CENTER, 13);
 
-// Clean CartoDB Voyager Tiles (Modern Look)
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution: "&copy; OpenStreetMap contributors",
   maxZoom: 19,
 }).addTo(map);
-
-
 
 function getStatusColor(status) {
   if (status === "Pending") return "#f59e0b";
@@ -151,6 +259,7 @@ function getStatusColor(status) {
 
 function renderMapPins(filterStatus = "all") {
   Object.values(mapMarkers).forEach((m) => map.removeLayer(m));
+  Object.keys(mapMarkers).forEach((k) => delete mapMarkers[k]);
 
   const bounds = [];
   myIssues
@@ -295,6 +404,7 @@ function updateStats(animate = false) {
   }
 
   updatePieChart(pending, progress, resolved);
+  updateDailyQuotaUI();
 }
 
 function renderActivityFeed() {
@@ -317,11 +427,16 @@ function renderActivityFeed() {
 window.toggleUpvote = function (id) {
   const issue = myIssues.find((i) => i.id === id);
   if (!issue) return;
+  if (issue.authorId === "you") {
+    showToast("You cannot upvote your own complaint.", "error");
+    return;
+  }
 
   issue.upvoted = !issue.upvoted;
-  issue.upvotes = (issue.upvotes || 0) + (issue.upvoted ? 1 : -1);
+  issue.upvotedByMe = issue.upvoted;
+  issue.upvotes = Math.max(0, (issue.upvotes || 0) + (issue.upvoted ? 1 : -1));
 
-  localStorage.setItem("civicvoice_my_issues", JSON.stringify(myIssues));
+  localStorage.setItem(STORAGE_KEYS.ISSUES, JSON.stringify(myIssues));
   updateStats(false);
   renderIssues();
   showToast(issue.upvoted ? `Boosted priority for #${id}!` : `Removed upvote from #${id}.`);
@@ -337,8 +452,8 @@ window.openIssueModal = function (id) {
     issue.status === "Pending"
       ? "status-pending"
       : issue.status === "In Progress"
-      ? "status-progress"
-      : "status-resolved";
+        ? "status-progress"
+        : "status-resolved";
 
   document.getElementById("modalId").textContent = activeModalId;
   document.getElementById("modalTitle").textContent = issue.title;
@@ -356,7 +471,6 @@ window.openIssueModal = function (id) {
     <span class="btn-upvote"><i class="fa-solid fa-tag"></i> ${issue.category}</span>
   `;
 
-  // Vertical Timeline Steps
   const isProgress = issue.status === "In Progress";
   const isResolved = issue.status === "Resolved";
 
@@ -381,16 +495,20 @@ issueModal.addEventListener("click", (e) => {
 });
 
 // ==================== EXPORT CSV ====================
+function csvEscape(val) {
+  return `"${String(val ?? "").replace(/"/g, '""')}"`;
+}
+
 exportCsvBtn.addEventListener("click", () => {
   const headers = ["ID", "Title", "Category", "Location", "Status", "Upvotes", "Date"];
   const rows = myIssues.map((i) => [
-    i.id,
-    `"${i.title}"`,
-    `"${i.category}"`,
-    `"${i.location}"`,
-    i.status,
+    csvEscape(i.id),
+    csvEscape(i.title),
+    csvEscape(i.category),
+    csvEscape(i.location),
+    csvEscape(i.status),
     i.upvotes || 0,
-    `"${i.date}"`,
+    csvEscape(i.date),
   ]);
   const csvContent = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
   const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
@@ -443,16 +561,17 @@ function renderIssues() {
         issue.status === "Pending"
           ? "status-pending"
           : issue.status === "In Progress"
-          ? "status-progress"
-          : "status-resolved";
+            ? "status-progress"
+            : "status-resolved";
 
+      const isOwn = issue.authorId === "you";
       const step1 = "done";
       const step2 =
         issue.status === "In Progress"
           ? "active"
           : issue.status === "Resolved"
-          ? "done"
-          : "";
+            ? "done"
+            : "";
       const step3 = issue.status === "Resolved" ? "done" : "";
 
       return `
@@ -460,7 +579,11 @@ function renderIssues() {
           <div class="issue-top">
             <span class="issue-id">#${issue.id}</span>
             <div class="issue-badges">
-              <button class="btn-upvote ${issue.upvoted ? "upvoted" : ""}" onclick="toggleUpvote('${issue.id}')" title="Boost priority">
+              <button
+                class="btn-upvote ${issue.upvoted ? "upvoted" : ""}"
+                onclick="toggleUpvote('${issue.id}')"
+                ${isOwn ? "disabled title='You cannot upvote your own complaint'" : "title='Boost priority'"}
+              >
                 <i class="fa-solid fa-arrow-up"></i> ${issue.upvotes || 0}
               </button>
               <span class="status-badge ${statusClass}">${issue.status}</span>
@@ -511,6 +634,15 @@ searchInput.addEventListener("input", renderIssues);
 
 notifBtn.addEventListener("click", () => {
   document.getElementById("activitySection").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+
+window.addEventListener("storage", (e) => {
+  if (e.key === STORAGE_KEYS.ISSUES || e.key === STORAGE_KEYS.RAW_REPORTS) {
+    myIssues = loadAndSyncIssues();
+    updateStats(false);
+    renderMapPins(activeMapFilter);
+    renderIssues();
+  }
 });
 
 updateStats(true);

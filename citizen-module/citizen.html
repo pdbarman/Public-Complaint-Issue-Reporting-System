@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Citizen Portal - CivicVoice</title>
     <link rel="stylesheet" href="citizen.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
 
@@ -23,7 +24,7 @@
                         <span class="nav-icon">⌂</span>
                         <span>Home</span>
                     </a>
-                    <!-- Teammate ke dashboard page ke liye ready link -->
+                    <!-- Separate Dashboard page redirect -->
                     <a href="../dashboard/public.html" class="nav-link">
                         <span class="nav-icon">☷</span>
                         <span>Dashboard Overview</span>
@@ -57,11 +58,49 @@
                 </div>
 
                 <div class="top-bar-actions">
-                    <button type="button" class="detect-loc-btn" id="detectLocationBtn">
+                    <button type="button" class="detect-loc-btn" id="detectLocationBtn" aria-expanded="false" aria-controls="locationPickerPanel">
                         ⌖ Update Location
                     </button>
                 </div>
             </header>
+
+            <!-- Slide-Down Location Picker Panel -->
+            <div class="location-picker-wrapper" id="locationPickerWrapper" data-open="false">
+                <section class="location-picker-panel" id="locationPickerPanel" aria-label="Select Location">
+                    <div class="location-picker-top">
+                        <div class="location-input-group">
+                            <label for="manualLocationInput" class="sr-only">Enter area, street, or pincode</label>
+                            <input
+                                type="text"
+                                id="manualLocationInput"
+                                class="location-input"
+                                placeholder="Type area, ward, or pincode (e.g., Durgapur, Narendrapur, 700103)..."
+                            >
+                            <button type="button" class="picker-btn picker-btn-secondary" id="searchLocationBtn">
+                                Search Map
+                            </button>
+                            <button type="button" class="picker-btn picker-btn-secondary" id="useCurrentGpsBtn">
+                                Use Current GPS
+                            </button>
+                        </div>
+
+                        <div class="location-picker-actions">
+                            <button type="button" class="picker-btn picker-btn-primary" id="saveLocationBtn">
+                                Save Location
+                            </button>
+                            <button type="button" class="picker-btn picker-btn-ghost" id="closeLocationPickerBtn">
+                                Close
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="location-picker-status" id="locationPickerStatus">
+                        Type a location, click "Use Current GPS", or click/drag the pin on the map and press Save Location.
+                    </p>
+
+                    <div id="locationPickerMap" class="location-picker-map" aria-label="Interactive Location Map"></div>
+                </section>
+            </div>
 
             <!-- Dynamic Content Switcher -->
             <main class="content-area" id="mainContent">
@@ -89,7 +128,7 @@
                     <div class="feed-header-card">
                         <div>
                             <h2>Local Area Grievances</h2>
-                            <p>Browse issues reported around you and upvote problems that need urgent attention.</p>
+                            <p id="feedSubtitle">Browse issues reported around you and upvote problems that need urgent attention.</p>
                         </div>
 
                         <div class="filter-group">
@@ -110,180 +149,25 @@
                     <div class="dashboard-grid">
 
                         <!-- Left Column: Listed Complaints Feed -->
-                        <div class="complaints-feed" id="complaintsFeed" aria-label="Nearby Public Complaints">
-
-                            <!-- Complaint Card 1 -->
-                            <article class="issue-card" data-category="sanitation">
-                                <div class="issue-card-top">
-                                    <span class="category-pill">Solid Waste Management &amp; Sanitation</span>
-                                    <span class="status-pill status-pending">Pending Review</span>
-                                </div>
-
-                                <h3 class="issue-title">Overflowing Garbage Bin Near Main Market Crossing</h3>
-                                <p class="issue-desc">Garbage has not been cleared for the past 4 days near the vegetable market entrance, causing foul smell and stray animal menace.</p>
-
-                                <div class="issue-meta">
-                                    <span><strong>Location:</strong> Station Road, Sector 4 Market</span>
-                                    <span><strong>ID:</strong> #CMP-1042</span>
-                                </div>
-
-                                <div class="issue-card-footer">
-                                    <span class="issue-date">Reported on Dec 17, 2026</span>
-                                    <button type="button" class="upvote-btn">
-                                        ▲ Upvote <span class="upvote-count">24</span>
-                                    </button>
-                                </div>
-                            </article>
-
-                            <!-- Complaint Card 2 -->
-                            <article class="issue-card" data-category="electricity">
-                                <div class="issue-card-top">
-                                    <span class="category-pill">Public Lighting &amp; Electrical Distribution</span>
-                                    <span class="status-pill status-progress">In Progress</span>
-                                </div>
-
-                                <h3 class="issue-title">Three Consecutive Streetlights Not Working on MG Road</h3>
-                                <p class="issue-desc">Streetlight poles #18, #19, and #20 are completely dark after 6 PM, making the pedestrian stretch unsafe at night.</p>
-
-                                <div class="issue-meta">
-                                    <span><strong>Location:</strong> MG Road, Pole #18</span>
-                                    <span><strong>ID:</strong> #CMP-1041</span>
-                                </div>
-
-                                <div class="issue-card-footer">
-                                    <span class="issue-date">Reported on Dec 16, 2026</span>
-                                    <button type="button" class="upvote-btn">
-                                        ▲ Upvote <span class="upvote-count">19</span>
-                                    </button>
-                                </div>
-                            </article>
-
-                            <!-- Complaint Card 3 -->
-                            <article class="issue-card" data-category="water">
-                                <div class="issue-card-top">
-                                    <span class="category-pill">Potable Water Supply &amp; Distribution</span>
-                                    <span class="status-pill status-resolved">Resolved</span>
-                                </div>
-
-                                <h3 class="issue-title">Underground Water Pipeline Leakage Flooding Lane</h3>
-                                <p class="issue-desc">Clean drinking water was leaking continuously from a broken main valve near Green Park Avenue.</p>
-
-                                <div class="issue-meta">
-                                    <span><strong>Location:</strong> Green Park Avenue, Block B</span>
-                                    <span><strong>ID:</strong> #CMP-1040</span>
-                                </div>
-
-                                <div class="issue-card-footer">
-                                    <span class="issue-date">Reported on Dec 15, 2026</span>
-                                    <button type="button" class="upvote-btn upvoted">
-                                        ▲ Upvoted <span class="upvote-count">37</span>
-                                    </button>
-                                </div>
-                            </article>
-
-                            <!-- Complaint Card 4 -->
-                            <article class="issue-card" data-category="roads">
-                                <div class="issue-card-top">
-                                    <span class="category-pill">Road Infrastructure &amp; Surface Damage</span>
-                                    <span class="status-pill status-progress">In Progress</span>
-                                </div>
-
-                                <h3 class="issue-title">Deep Potholes Causing Traffic Bottleneck Near Railway Gate</h3>
-                                <p class="issue-desc">Multiple water-filled potholes right before the level crossing are slowing down two-wheelers and ambulances.</p>
-
-                                <div class="issue-meta">
-                                    <span><strong>Location:</strong> Station Line Road</span>
-                                    <span><strong>ID:</strong> #CMP-1039</span>
-                                </div>
-
-                                <div class="issue-card-footer">
-                                    <span class="issue-date">Reported on Dec 14, 2026</span>
-                                    <button type="button" class="upvote-btn">
-                                        ▲ Upvote <span class="upvote-count">41</span>
-                                    </button>
-                                </div>
-                            </article>
-
-                        </div>
+                        <div class="complaints-feed" id="complaintsFeed" aria-label="Nearby Public Complaints"></div>
 
                         <!-- Right Column: Category Breakdown & Quick Stats -->
                         <aside class="sidebar-widgets" aria-label="Area Issue Breakdown">
                             <div class="breakdown-card">
                                 <h3 class="widget-title">Category Breakdown</h3>
                                 <p class="widget-subtitle">Active complaints in your locality</p>
-
-                                <ul class="breakdown-list">
-                                    <li class="breakdown-item">
-                                        <div class="breakdown-info">
-                                            <span>Solid Waste &amp; Sanitation</span>
-                                            <strong>14</strong>
-                                        </div>
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 30%;"></div>
-                                        </div>
-                                    </li>
-
-                                    <li class="breakdown-item">
-                                        <div class="breakdown-info">
-                                            <span>Road Infrastructure</span>
-                                            <strong>11</strong>
-                                        </div>
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 24%;"></div>
-                                        </div>
-                                    </li>
-
-                                    <li class="breakdown-item">
-                                        <div class="breakdown-info">
-                                            <span>Stormwater Drainage &amp; Sewage</span>
-                                            <strong>8</strong>
-                                        </div>
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 17%;"></div>
-                                        </div>
-                                    </li>
-
-                                    <li class="breakdown-item">
-                                        <div class="breakdown-info">
-                                            <span>Public Lighting &amp; Electrical</span>
-                                            <strong>7</strong>
-                                        </div>
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 15%;"></div>
-                                        </div>
-                                    </li>
-
-                                    <li class="breakdown-item">
-                                        <div class="breakdown-info">
-                                            <span>Water Supply &amp; Distribution</span>
-                                            <strong>5</strong>
-                                        </div>
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 10%;"></div>
-                                        </div>
-                                    </li>
-
-                                    <li class="breakdown-item">
-                                        <div class="breakdown-info">
-                                            <span>General Civic Amenities</span>
-                                            <strong>2</strong>
-                                        </div>
-                                        <div class="progress-bar">
-                                            <div class="progress-fill" style="width: 4%;"></div>
-                                        </div>
-                                    </li>
-                                </ul>
+                                <ul class="breakdown-list" id="breakdownList"></ul>
                             </div>
 
                             <div class="summary-card">
                                 <h3 class="widget-title">Local Impact</h3>
                                 <div class="stats-mini-grid">
                                     <div class="stat-box">
-                                        <span class="stat-value">47</span>
+                                        <span class="stat-value" id="localTotalCount">0</span>
                                         <span class="stat-label">Total Issues</span>
                                     </div>
                                     <div class="stat-box">
-                                        <span class="stat-value">22</span>
+                                        <span class="stat-value" id="localResolvedCount">0</span>
                                         <span class="stat-label">Resolved</span>
                                     </div>
                                 </div>
@@ -343,52 +227,7 @@
                                     <th scope="col">Points</th>
                                 </tr>
                             </thead>
-                            <tbody id="leaderboardBody">
-                                <tr class="rank-top">
-                                    <td><span class="rank-badge">#1</span></td>
-                                    <td>
-                                        <strong>Ananya Sen</strong>
-                                        <span class="sub-meta">Sector 4 Market</span>
-                                    </td>
-                                    <td>4</td>
-                                    <td>12</td>
-                                    <td>58</td>
-                                    <td><strong class="points-pill">1,020</strong></td>
-                                </tr>
-                                <tr>
-                                    <td><span class="rank-badge">#2</span></td>
-                                    <td>
-                                        <strong>Rohan Das</strong>
-                                        <span class="sub-meta">MG Road</span>
-                                    </td>
-                                    <td>3</td>
-                                    <td>15</td>
-                                    <td>41</td>
-                                    <td><strong class="points-pill">860</strong></td>
-                                </tr>
-                                <tr class="is-current-user">
-                                    <td><span class="rank-badge">#3</span></td>
-                                    <td>
-                                        <strong>You</strong>
-                                        <span class="sub-meta">Narendrapur</span>
-                                    </td>
-                                    <td>2</td>
-                                    <td>9</td>
-                                    <td>24</td>
-                                    <td><strong class="points-pill">520</strong></td>
-                                </tr>
-                                <tr>
-                                    <td><span class="rank-badge">#4</span></td>
-                                    <td>
-                                        <strong>Meera Roy</strong>
-                                        <span class="sub-meta">Green Park Avenue</span>
-                                    </td>
-                                    <td>2</td>
-                                    <td>6</td>
-                                    <td>18</td>
-                                    <td><strong class="points-pill">400</strong></td>
-                                </tr>
-                            </tbody>
+                            <tbody id="leaderboardBody"></tbody>
                         </table>
                     </div>
 
@@ -399,6 +238,7 @@
         </div>
     </div>
 
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="citizen.js"></script>
 </body>
 </html>
