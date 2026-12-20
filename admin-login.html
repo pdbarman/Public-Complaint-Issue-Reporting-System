@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login - CivicVoice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="card">
+
+    <a href="admin-index.html" class="home-icon" aria-label="Admin Home">
+
+      <svg viewBox="0 0 24 24" width="22" height="22"
+        fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+
+        <path d="M3 11.5 12 4l9 7.5"/>
+        <path d="M5 10v10h5v-6h4v6h5V10"/>
+
+      </svg>
+
+    </a>
+
+    <span class="eyebrow">Authorized Access</span>
+
+    <h1>Admin / Department Login</h1>
+
+    <form id="loginForm">
+
+      <input
+        type="text"
+        id="loginId"
+        placeholder="Unique ID"
+        required
+      >
+
+      <!-- Password with Show / Hide -->
+
+      <div class="pw-wrap">
+
+        <input
+          type="password"
+          id="loginPassword"
+          placeholder="Password"
+          autocomplete="current-password"
+          required
+        >
+
+        <button
+          type="button"
+          class="pw-toggle"
+          id="toggleLoginPassword"
+          aria-label="Show password"
+        >
+          Show
+        </button>
+
+      </div>
+
+      <button type="submit" class="btn primary">
+        Access Dashboard
+      </button>
+
+    </form>
+
+    <p class="small">
+      Need an account?
+      <a href="admin-signup.html">Register here</a>
+    </p>
+
+  </div>
+
+
+  <script>
+
+    // SHOW / HIDE PASSWORD
+
+    const loginPassword = document.getElementById("loginPassword");
+
+    const toggleLoginPassword = document.getElementById("toggleLoginPassword");
+
+    toggleLoginPassword.addEventListener("click", function () {
+
+      if (loginPassword.type === "password") {
+
+        loginPassword.type = "text";
+
+        this.textContent = "Hide";
+
+        this.setAttribute("aria-label", "Hide password");
+
+      } else {
+
+        loginPassword.type = "password";
+
+        this.textContent = "Show";
+
+        this.setAttribute("aria-label", "Show password");
+
+      }
+
+    });
+
+
+    // LOGIN FORM SUBMISSION
+
+    document.getElementById("loginForm").addEventListener("submit", function(event) {
+
+      event.preventDefault();
+
+      // Backend authentication will be connected here.
+
+      alert("Login submitted. Backend authentication is pending.");
+
+    });
+
+  </script>
+
+</body>
+</html>

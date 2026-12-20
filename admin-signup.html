@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin / Department Registration - CivicVoice</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <div class="card">
+
+    <a href="admin-index.html" class="home-icon" aria-label="Admin Home">
+
+      <svg viewBox="0 0 24 24" width="22" height="22"
+        fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+
+        <path d="M3 11.5 12 4l9 7.5"/>
+        <path d="M5 10v10h5v-6h4v6h5V10"/>
+
+      </svg>
+
+    </a>
+
+    <span class="eyebrow">Staff Registration</span>
+
+    <h1>Create Account</h1>
+
+    <form id="signupForm">
+
+      <input
+        type="text"
+        id="fullName"
+        placeholder="Full Name"
+        required
+      >
+
+      <input
+        type="email"
+        id="email"
+        placeholder="Official Email"
+        required
+      >
+
+      <!-- Password -->
+      <div class="pw-wrap">
+
+        <input
+          type="password"
+          id="password"
+          placeholder="Create Password"
+          minlength="8"
+          autocomplete="new-password"
+          required
+        >
+
+        <button
+          type="button"
+          class="pw-toggle"
+          data-target="password"
+          aria-label="Show password"
+        >
+          Show
+        </button>
+
+      </div>
+
+
+      <!-- Confirm Password -->
+      <div class="pw-wrap">
+
+        <input
+          type="password"
+          id="confirmPassword"
+          placeholder="Re-enter Password"
+          minlength="8"
+          autocomplete="new-password"
+          required
+        >
+
+        <button
+          type="button"
+          class="pw-toggle"
+          data-target="confirmPassword"
+          aria-label="Show password"
+        >
+          Show
+        </button>
+
+      </div>
+
+      <small id="pwError" style="display:none;">
+        Passwords do not match
+      </small>
+
+
+      <!-- Account Type -->
+
+      <select id="accountType" required>
+
+        <option value="" disabled selected>
+          Select Account Type
+        </option>
+
+        <option value="admin">
+          Admin
+        </option>
+
+        <option value="department">
+          Departmental Officer
+        </option>
+
+      </select>
+
+
+      <!-- Admin Fields -->
+
+      <div id="adminFields" hidden>
+
+        <input
+          type="text"
+          id="adminId"
+          placeholder="Enter Admin ID"
+          disabled
+        >
+
+      </div>
+
+
+      <!-- Department Fields -->
+
+      <div id="departmentFields" hidden>
+
+        <select id="department" disabled>
+
+          <option value="" disabled selected>
+            Select Your Department
+          </option>
+
+          <option value="roads">
+            Roads &amp; Infrastructure
+          </option>
+
+          <option value="sanitation">
+            Sanitation &amp; Waste Management
+          </option>
+
+          <option value="water">
+            Water Supply &amp; Drainage
+          </option>
+
+          <option value="electricity">
+            Electricity &amp; Streetlights
+          </option>
+
+          <option value="general">
+            General Administration
+          </option>
+
+        </select>
+
+        <input
+          type="text"
+          id="departmentId"
+          placeholder="Enter Departmental ID"
+          disabled
+        >
+
+      </div>
+
+
+      <!-- Submit Button -->
+
+      <button type="submit" class="btn primary">
+        Create Account
+      </button>
+
+    </form>
+
+
+    <p class="small">
+      Already registered?
+      <a href="admin-login.html">Admin Login</a>
+    </p>
+
+  </div>
+
+
+  <script>
+
+    // Get HTML elements
+
+    const accountType = document.getElementById("accountType");
+
+    const adminFields = document.getElementById("adminFields");
+
+    const departmentFields = document.getElementById("departmentFields");
+
+    const adminId = document.getElementById("adminId");
+
+    const department = document.getElementById("department");
+
+    const departmentId = document.getElementById("departmentId");
+
+    const password = document.getElementById("password");
+
+    const confirmPassword = document.getElementById("confirmPassword");
+
+    const pwError = document.getElementById("pwError");
+
+
+    // ACCOUNT TYPE SELECTION
+
+    accountType.addEventListener("change", function () {
+
+      // Hide both sections first
+
+      adminFields.hidden = true;
+
+      departmentFields.hidden = true;
+
+
+      // Disable all conditional inputs
+
+      adminId.disabled = true;
+
+      department.disabled = true;
+
+      departmentId.disabled = true;
+
+
+      // Remove required validation
+
+      adminId.required = false;
+
+      department.required = false;
+
+      departmentId.required = false;
+
+
+      // Show Admin fields
+
+      if (this.value === "admin") {
+
+        adminFields.hidden = false;
+
+        adminId.disabled = false;
+
+        adminId.required = true;
+
+      }
+
+
+      // Show Department fields
+
+      else if (this.value === "department") {
+
+        departmentFields.hidden = false;
+
+        department.disabled = false;
+
+        departmentId.disabled = false;
+
+        department.required = true;
+
+        departmentId.required = true;
+
+      }
+
+    });
+
+
+    // PASSWORD MATCH VALIDATION
+
+    function checkPasswordMatch() {
+
+      if (confirmPassword.value === "") {
+
+        pwError.style.display = "none";
+
+        confirmPassword.setCustomValidity("");
+
+        return true;
+
+      }
+
+      const match = password.value === confirmPassword.value;
+
+      pwError.style.display = match ? "none" : "block";
+
+      confirmPassword.setCustomValidity(
+        match ? "" : "Passwords do not match"
+      );
+
+      return match;
+
+    }
+
+
+    password.addEventListener("input", checkPasswordMatch);
+
+    confirmPassword.addEventListener("input", checkPasswordMatch);
+
+
+    // SHOW / HIDE PASSWORD
+
+    document.querySelectorAll(".pw-toggle").forEach(button => {
+
+      button.addEventListener("click", function () {
+
+        const target = document.getElementById(this.dataset.target);
+
+        if (target.type === "password") {
+
+          target.type = "text";
+
+          this.textContent = "Hide";
+
+          this.setAttribute("aria-label", "Hide password");
+
+        } else {
+
+          target.type = "password";
+
+          this.textContent = "Show";
+
+          this.setAttribute("aria-label", "Show password");
+
+        }
+
+      });
+
+    });
+
+
+    // FORM SUBMISSION
+
+    document.getElementById("signupForm").addEventListener("submit", function (event) {
+
+      if (!checkPasswordMatch()) {
+
+        event.preventDefault();
+
+        confirmPassword.focus();
+
+        return;
+
+      }
+
+      event.preventDefault();
+
+      alert("Registration form validated successfully!");
+
+    });
+
+  </script>
+
+</body>
+</html>
