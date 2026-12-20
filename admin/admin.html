@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CivicVoice — Administrator Portal</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- radio inputs used to switch tabs without JS -->
+  <input type="radio" name="portal-tab" id="tab-dashboard" class="tab-radio" checked />
+  <input type="radio" name="portal-tab" id="tab-triage" class="tab-radio" />
+  <input type="radio" name="portal-tab" id="tab-archive" class="tab-radio" />
+  <input type="radio" name="portal-tab" id="tab-directory" class="tab-radio" />
+  <input type="radio" name="portal-tab" id="tab-profile" class="tab-radio" />
+
+  <!-- checkbox input used to toggle side drawer menu without JS -->
+  <input type="checkbox" id="menu-toggle" class="menu-checkbox" />
+
+  <!-- dimmed overlay behind slide-out menu (click to close) -->
+  <label for="menu-toggle" class="drawer-backdrop" aria-hidden="true"></label>
+
+  <!-- slide-out sidebar: full icons + names on desktop, icons only on mobile -->
+  <aside class="side-drawer" aria-label="Portal Options Menu">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <span class="drawer-title">Menu Options</span>
+        <span class="drawer-subtitle">CivicVoice Admin</span>
+      </div>
+      <!-- same 3-line button animates into a big cross when sidebar is open -->
+      <label for="menu-toggle" class="menu-btn drawer-menu-btn" aria-label="Close Navigation Menu" title="Close Menu">
+        <span class="menu-line"></span>
+        <span class="menu-line"></span>
+        <span class="menu-line"></span>
+      </label>
+    </div>
+
+    <nav class="drawer-nav">
+      <label for="tab-dashboard" class="drawer-link nav-dashboard" title="Executive Dashboard">
+        <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+        <span class="drawer-text">Executive Dashboard</span>
+      </label>
+
+      <label for="tab-triage" class="drawer-link nav-triage" title="Unassigned Queue">
+        <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline>
+          <path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path>
+        </svg>
+        <span class="drawer-text">Unassigned Queue</span>
+      </label>
+
+      <label for="tab-archive" class="drawer-link nav-archive" title="Resolved Archive">
+        <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+          <path d="M3 3v5h5"></path>
+          <path d="M12 7v5l3 2"></path>
+        </svg>
+        <span class="drawer-text">Resolved Archive</span>
+      </label>
+
+      <label for="tab-directory" class="drawer-link nav-directory" title="Departmental Offices">
+        <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="3" y1="21" x2="21" y2="21"></line>
+          <line x1="5" y1="21" x2="5" y2="10"></line>
+          <line x1="9" y1="21" x2="9" y2="10"></line>
+          <line x1="15" y1="21" x2="15" y2="10"></line>
+          <line x1="19" y1="21" x2="19" y2="10"></line>
+          <polygon points="12 3 2 8 22 8 12 3"></polygon>
+        </svg>
+        <span class="drawer-text">Departmental Offices</span>
+      </label>
+
+      <label for="tab-profile" class="drawer-link nav-profile" title="My Profile">
+        <svg class="drawer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"></circle>
+          <circle cx="12" cy="10" r="3"></circle>
+          <path d="M6.8 18.6a6 6 0 0 1 10.4 0"></path>
+        </svg>
+        <span class="drawer-text">My Profile</span>
+      </label>
+    </nav>
+
+    <div class="drawer-footer">
+      <a href="admin-login.html" class="drawer-exit-btn" title="Logout / Exit Portal">
+        <svg class="logout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+          <polyline points="16 17 21 12 16 7"></polyline>
+          <line x1="21" y1="12" x2="9" y2="12"></line>
+        </svg>
+        <span class="drawer-text">Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- clean single-line header bar -->
+  <header class="topbar">
+    <div class="brand-group">
+      <h1 class="brand-title">CivicVoice</h1>
+      <span class="role-badge">Chief Administrator</span>
+    </div>
+
+    <label for="menu-toggle" class="menu-btn header-menu-btn" aria-label="Open Navigation Menu" title="Options">
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+      <span class="menu-line"></span>
+    </label>
+  </header>
+
+  <div class="sync-strip">
+    <span>Official Municipal Grievance Oversight Portal</span>
+    <span>Last Synced: 20 Dec 2026, 6:54 PM IST</span>
+  </div>
+
+  <main class="container">
+
+    <!-- dashboard view -->
+    <div class="tab-panel panel-dashboard">
+      <section class="welcome-card">
+        <div class="accent-bar"></div>
+        <div class="welcome-text">
+          <h2>Office of the Chief Administrator</h2>
+          <div class="short-divider"></div>
+          <p>Official administrative command for municipal grievance redressal—providing complete visibility over departmental workloads, pending escalations, overdue deadlines, and completed case archives.</p>
+        </div>
+      </section>
+
+      <!-- overall totals (5 cards including Overdue Cases) -->
+      <section class="summary-grid" aria-label="City-Wide Totals">
+        <div class="summary-card">
+          <div class="summary-top">
+            <span class="summary-label">Total Cases Assigned</span>
+            <span class="card-icon" aria-hidden="true">📁</span>
+          </div>
+          <span class="summary-value">1,248</span>
+        </div>
+        <div class="summary-card card-amber">
+          <div class="summary-top">
+            <span class="summary-label">Pending Review</span>
+            <span class="card-icon" aria-hidden="true">⏳</span>
+          </div>
+          <span class="summary-value">142</span>
+        </div>
+        <div class="summary-card card-teal">
+          <div class="summary-top">
+            <span class="summary-label">In-Progress Cases</span>
+            <span class="card-icon" aria-hidden="true">⚙️</span>
+          </div>
+          <span class="summary-value">216</span>
+        </div>
+        <div class="summary-card card-overdue">
+          <div class="summary-top">
+            <span class="summary-label">Overdue Cases</span>
+            <span class="card-icon" aria-hidden="true">⚠</span>
+          </div>
+          <span class="summary-value">39</span>
+        </div>
+        <div class="summary-card card-resolved">
+          <div class="summary-top">
+            <span class="summary-label">Resolved Cases</span>
+            <span class="card-icon" aria-hidden="true">✓</span>
+          </div>
+          <span class="summary-value">890</span>
+        </div>
+      </section>
+
+      <!-- department metrics table (5 metric columns + chart) -->
+      <section class="panel-card">
+        <div class="accent-bar"></div>
+        <div class="panel-header">
+          <div>
+            <h3>Departmental Performance Overview</h3>
+            <p class="panel-subtext">Hover over any metric or select a department's chart button to inspect its breakdown. <strong>Overdue</strong> flags cases that exceeded the department's initially set deadline (even if eligible for extension)—all figures to be populated by the backend team.</p>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Official Department Name</th>
+                <th>📁 Total Assigned</th>
+                <th>⏳ Pending</th>
+                <th>⚙️ In-Progress</th>
+                <th>⚠ Overdue</th>
+                <th>✓ Resolved</th>
+                <th>Visual Chart</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="dept-name">Department of Roads &amp; Infrastructure</td>
+                <td><span class="metric-btn total-btn"><span class="btn-sym">📁</span> 340</span></td>
+                <td><span class="metric-btn pending-btn"><span class="btn-sym">⏳</span> 42</span></td>
+                <td><span class="metric-btn progress-btn"><span class="btn-sym">⚙️</span> 68</span></td>
+                <td><span class="metric-btn overdue-btn"><span class="btn-sym">⚠</span> 12</span></td>
+                <td><span class="metric-btn resolved-btn"><span class="btn-sym">✓</span> 230</span></td>
+                <td><a href="#chart-roads" class="chart-btn">◔ View Chart</a></td>
+              </tr>
+              <tr>
+                <td class="dept-name">Department of Potable Water Supply &amp; Distribution</td>
+                <td><span class="metric-btn total-btn"><span class="btn-sym">📁</span> 295</span></td>
+                <td><span class="metric-btn pending-btn"><span class="btn-sym">⏳</span> 38</span></td>
+                <td><span class="metric-btn progress-btn"><span class="btn-sym">⚙️</span> 52</span></td>
+                <td><span class="metric-btn overdue-btn"><span class="btn-sym">⚠</span> 9</span></td>
+                <td><span class="metric-btn resolved-btn"><span class="btn-sym">✓</span> 205</span></td>
+                <td><a href="#chart-water" class="chart-btn">◔ View Chart</a></td>
+              </tr>
+              <tr>
+                <td class="dept-name">Department of Public Lighting &amp; Electrical Distribution</td>
+                <td><span class="metric-btn total-btn"><span class="btn-sym">📁</span> 210</span></td>
+                <td><span class="metric-btn pending-btn"><span class="btn-sym">⏳</span> 21</span></td>
+                <td><span class="metric-btn progress-btn"><span class="btn-sym">⚙️</span> 34</span></td>
+                <td><span class="metric-btn overdue-btn"><span class="btn-sym">⚠</span> 6</span></td>
+                <td><span class="metric-btn resolved-btn"><span class="btn-sym">✓</span> 155</span></td>
+                <td><a href="#chart-lighting" class="chart-btn">◔ View Chart</a></td>
+              </tr>
+              <tr>
+                <td class="dept-name">Department of Solid Waste Management &amp; Sanitation</td>
+                <td><span class="metric-btn total-btn"><span class="btn-sym">📁</span> 260</span></td>
+                <td><span class="metric-btn pending-btn"><span class="btn-sym">⏳</span> 29</span></td>
+                <td><span class="metric-btn progress-btn"><span class="btn-sym">⚙️</span> 41</span></td>
+                <td><span class="metric-btn overdue-btn"><span class="btn-sym">⚠</span> 8</span></td>
+                <td><span class="metric-btn resolved-btn"><span class="btn-sym">✓</span> 190</span></td>
+                <td><a href="#chart-waste" class="chart-btn">◔ View Chart</a></td>
+              </tr>
+              <tr>
+                <td class="dept-name">Department of Stormwater Drainage &amp; Sewerage</td>
+                <td><span class="metric-btn total-btn"><span class="btn-sym">📁</span> 143</span></td>
+                <td><span class="metric-btn pending-btn"><span class="btn-sym">⏳</span> 12</span></td>
+                <td><span class="metric-btn progress-btn"><span class="btn-sym">⚙️</span> 21</span></td>
+                <td><span class="metric-btn overdue-btn"><span class="btn-sym">⚠</span> 4</span></td>
+                <td><span class="metric-btn resolved-btn"><span class="btn-sym">✓</span> 110</span></td>
+                <td><a href="#chart-drainage" class="chart-btn">◔ View Chart</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- unassigned queue (General Civic Amenities) -->
+    <div class="tab-panel panel-triage">
+      <section class="panel-card">
+        <div class="accent-bar"></div>
+        <div class="panel-header">
+          <div>
+            <h3>Unassigned Triage Queue — "General Civic Amenities"</h3>
+            <p class="panel-subtext">Citizens who select <strong>General Civic Amenities</strong> are not linked to a specific department. Review each pending task and assign it to the appropriate municipal office.</p>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Tracking ID</th>
+                <th>Grievance Description</th>
+                <th>Submitted On</th>
+                <th>Priority Status</th>
+                <th>Assign to Department</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="id-cell">CV-2026-412</td>
+                <td>Damaged public footpath railing near Metro Gate 2</td>
+                <td>10 Dec 2026</td>
+                <td><span class="overdue-tag">⚠ Overdue (10 days)</span></td>
+                <td>
+                  <select class="dept-select" aria-label="Assign department for CV-2026-412">
+                    <option>Select Department...</option>
+                    <option>Department of Roads &amp; Infrastructure</option>
+                    <option>Department of Potable Water Supply &amp; Distribution</option>
+                    <option>Department of Public Lighting &amp; Electrical Distribution</option>
+                    <option>Department of Solid Waste Management &amp; Sanitation</option>
+                    <option>Department of Stormwater Drainage &amp; Sewerage</option>
+                  </select>
+                </td>
+                <td><button type="button" class="assign-btn">Assign Case →</button></td>
+              </tr>
+              <tr>
+                <td class="id-cell">CV-2026-425</td>
+                <td>Open manhole cover near market entrance emitting foul odor</td>
+                <td>18 Dec 2026</td>
+                <td><span class="normal-tag">⏳ Pending Review</span></td>
+                <td>
+                  <select class="dept-select" aria-label="Assign department for CV-2026-425">
+                    <option>Select Department...</option>
+                    <option>Department of Stormwater Drainage &amp; Sewerage</option>
+                    <option>Department of Solid Waste Management &amp; Sanitation</option>
+                    <option>Department of Roads &amp; Infrastructure</option>
+                    <option>Department of Potable Water Supply &amp; Distribution</option>
+                    <option>Department of Public Lighting &amp; Electrical Distribution</option>
+                  </select>
+                </td>
+                <td><button type="button" class="assign-btn">Assign Case →</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- resolved cases archive -->
+    <div class="tab-panel panel-archive">
+      <section class="panel-card">
+        <div class="accent-bar"></div>
+        <div class="panel-header">
+          <div>
+            <h3>Resolved Grievance Archive</h3>
+            <p class="panel-subtext">Official registry of completed citizen complaints retained for audit and future reference.</p>
+          </div>
+        </div>
+
+        <div class="filter-toolbar">
+          <div class="filter-group">
+            <label for="archive-dept-filter" class="filter-label">Filter by Department</label>
+            <select id="archive-dept-filter" class="dept-select filter-select">
+              <option>All Departments Combined</option>
+              <option>Department of Roads &amp; Infrastructure</option>
+              <option>Department of Potable Water Supply &amp; Distribution</option>
+              <option>Department of Public Lighting &amp; Electrical Distribution</option>
+              <option>Department of Solid Waste Management &amp; Sanitation</option>
+              <option>Department of Stormwater Drainage &amp; Sewerage</option>
+            </select>
+          </div>
+          <div class="export-group">
+            <button type="button" class="excel-btn">⤓ Export Selected (Excel)</button>
+            <button type="button" class="excel-btn secondary-excel">⤓ Export All Departments</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Tracking ID</th>
+                <th>Department</th>
+                <th>Issue Summary</th>
+                <th>Location</th>
+                <th>Date of Completion</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="id-cell">CV-2026-101</td>
+                <td>Department of Roads &amp; Infrastructure</td>
+                <td>Pothole patching &amp; resurfacing completed</td>
+                <td>Rashbehari Avenue Crossing</td>
+                <td>14 Dec 2026</td>
+              </tr>
+              <tr>
+                <td class="id-cell">CV-2026-104</td>
+                <td>Department of Potable Water Supply &amp; Distribution</td>
+                <td>Underground pipeline leakage sealed</td>
+                <td>Salt Lake Sector II</td>
+                <td>15 Dec 2026</td>
+              </tr>
+              <tr>
+                <td class="id-cell">CV-2026-109</td>
+                <td>Department of Solid Waste Management &amp; Sanitation</td>
+                <td>Garbage dump cleared &amp; bins installed</td>
+                <td>Gariahat Market Lane 3</td>
+                <td>16 Dec 2026</td>
+              </tr>
+              <tr>
+                <td class="id-cell">CV-2026-112</td>
+                <td>Department of Public Lighting &amp; Electrical Distribution</td>
+                <td>Six LED streetlight poles restored</td>
+                <td>Behala Chowrasta Main Rd</td>
+                <td>17 Dec 2026</td>
+              </tr>
+              <tr>
+                <td class="id-cell">CV-2026-118</td>
+                <td>Department of Stormwater Drainage &amp; Sewerage</td>
+                <td>Blocked roadside storm drain cleared</td>
+                <td>Deshapriya Park West Gate</td>
+                <td>18 Dec 2026</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- department links matching admin-portal/departments/ folder -->
+    <div class="tab-panel panel-directory">
+      <section class="panel-card">
+        <div class="accent-bar"></div>
+        <div class="panel-header">
+          <div>
+            <h3>Departmental Office Directory</h3>
+            <p class="panel-subtext">Direct administrative access to each official departmental workspace.</p>
+          </div>
+        </div>
+
+        <div class="directory-grid">
+          <a href="../departments/roads.html" class="dir-card">
+            <h4>Department of Roads &amp; Infrastructure</h4>
+            <span class="dir-link">Open Official Office →</span>
+          </a>
+          <a href="../departments/water.html" class="dir-card">
+            <h4>Department of Potable Water Supply &amp; Distribution</h4>
+            <span class="dir-link">Open Official Office →</span>
+          </a>
+          <a href="../departments/electricity.html" class="dir-card">
+            <h4>Department of Public Lighting &amp; Electrical Distribution</h4>
+            <span class="dir-link">Open Official Office →</span>
+          </a>
+          <a href="../departments/sanitation.html" class="dir-card">
+            <h4>Department of Solid Waste Management &amp; Sanitation</h4>
+            <span class="dir-link">Open Official Office →</span>
+          </a>
+          <a href="../departments/drainage.html" class="dir-card">
+            <h4>Department of Stormwater Drainage &amp; Sewerage</h4>
+            <span class="dir-link">Open Official Office →</span>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- admin profile view (fields ready for backend data) -->
+    <div class="tab-panel panel-profile">
+      <section class="panel-card">
+        <div class="accent-bar"></div>
+        <div class="panel-header">
+          <div>
+            <h3>My Profile</h3>
+            <p class="panel-subtext">Official administrator account details.</p>
+          </div>
+        </div>
+
+        <div class="profile-grid">
+          <div class="profile-field">
+            <span class="profile-label">Full Name</span>
+            <span class="profile-value">— Loaded from backend —</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-label">Official Email ID</span>
+            <span class="profile-value">— Loaded from backend —</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-label">Unique ID</span>
+            <span class="profile-value">— Loaded from backend —</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-label">Administrator ID</span>
+            <span class="profile-value">— Loaded from backend —</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>CivicVoice Municipal Grievance Redressal System — Administrator Console</span>
+    <span>© 2026 CivicVoice</span>
+  </footer>
+
+  <!-- pie chart popups opened via :target -->
+  <div id="chart-roads" class="modal-overlay">
+    <div class="modal-box">
+      <div class="accent-bar"></div>
+      <div class="modal-header">
+        <h3>Department of Roads &amp; Infrastructure</h3>
+        <a href="#" class="close-btn">✕ Close</a>
+      </div>
+      <div class="chart-layout">
+        <div class="pie-chart pie-roads"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="dot dot-total"></span> 📁 Total Assigned: <strong>340</strong></div>
+          <div class="legend-item"><span class="dot dot-pending"></span> ⏳ Pending: <strong>42 (12.4%)</strong></div>
+          <div class="legend-item"><span class="dot dot-progress"></span> ⚙️ In-Progress: <strong>68 (20.0%)</strong></div>
+          <div class="legend-item"><span class="dot dot-overdue"></span> ⚠ Overdue: <strong>12 (past initial deadline)</strong></div>
+          <div class="legend-item"><span class="dot dot-resolved"></span> ✓ Resolved: <strong>230 (67.6%)</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chart-water" class="modal-overlay">
+    <div class="modal-box">
+      <div class="accent-bar"></div>
+      <div class="modal-header">
+        <h3>Department of Potable Water Supply &amp; Distribution</h3>
+        <a href="#" class="close-btn">✕ Close</a>
+      </div>
+      <div class="chart-layout">
+        <div class="pie-chart pie-water"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="dot dot-total"></span> 📁 Total Assigned: <strong>295</strong></div>
+          <div class="legend-item"><span class="dot dot-pending"></span> ⏳ Pending: <strong>38 (12.9%)</strong></div>
+          <div class="legend-item"><span class="dot dot-progress"></span> ⚙️ In-Progress: <strong>52 (17.6%)</strong></div>
+          <div class="legend-item"><span class="dot dot-overdue"></span> ⚠ Overdue: <strong>9 (past initial deadline)</strong></div>
+          <div class="legend-item"><span class="dot dot-resolved"></span> ✓ Resolved: <strong>205 (69.5%)</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chart-lighting" class="modal-overlay">
+    <div class="modal-box">
+      <div class="accent-bar"></div>
+      <div class="modal-header">
+        <h3>Department of Public Lighting &amp; Electrical Distribution</h3>
+        <a href="#" class="close-btn">✕ Close</a>
+      </div>
+      <div class="chart-layout">
+        <div class="pie-chart pie-lighting"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="dot dot-total"></span> 📁 Total Assigned: <strong>210</strong></div>
+          <div class="legend-item"><span class="dot dot-pending"></span> ⏳ Pending: <strong>21 (10.0%)</strong></div>
+          <div class="legend-item"><span class="dot dot-progress"></span> ⚙️ In-Progress: <strong>34 (16.2%)</strong></div>
+          <div class="legend-item"><span class="dot dot-overdue"></span> ⚠ Overdue: <strong>6 (past initial deadline)</strong></div>
+          <div class="legend-item"><span class="dot dot-resolved"></span> ✓ Resolved: <strong>155 (73.8%)</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chart-waste" class="modal-overlay">
+    <div class="modal-box">
+      <div class="accent-bar"></div>
+      <div class="modal-header">
+        <h3>Department of Solid Waste Management &amp; Sanitation</h3>
+        <a href="#" class="close-btn">✕ Close</a>
+      </div>
+      <div class="chart-layout">
+        <div class="pie-chart pie-waste"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="dot dot-total"></span> 📁 Total Assigned: <strong>260</strong></div>
+          <div class="legend-item"><span class="dot dot-pending"></span> ⏳ Pending: <strong>29 (11.2%)</strong></div>
+          <div class="legend-item"><span class="dot dot-progress"></span> ⚙️ In-Progress: <strong>41 (15.8%)</strong></div>
+          <div class="legend-item"><span class="dot dot-overdue"></span> ⚠ Overdue: <strong>8 (past initial deadline)</strong></div>
+          <div class="legend-item"><span class="dot dot-resolved"></span> ✓ Resolved: <strong>190 (73.0%)</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="chart-drainage" class="modal-overlay">
+    <div class="modal-box">
+      <div class="accent-bar"></div>
+      <div class="modal-header">
+        <h3>Department of Stormwater Drainage &amp; Sewerage</h3>
+        <a href="#" class="close-btn">✕ Close</a>
+      </div>
+      <div class="chart-layout">
+        <div class="pie-chart pie-drainage"></div>
+        <div class="chart-legend">
+          <div class="legend-item"><span class="dot dot-total"></span> 📁 Total Assigned: <strong>143</strong></div>
+          <div class="legend-item"><span class="dot dot-pending"></span> ⏳ Pending: <strong>12 (8.4%)</strong></div>
+          <div class="legend-item"><span class="dot dot-progress"></span> ⚙️ In-Progress: <strong>21 (14.7%)</strong></div>
+          <div class="legend-item"><span class="dot dot-overdue"></span> ⚠ Overdue: <strong>4 (past initial deadline)</strong></div>
+          <div class="legend-item"><span class="dot dot-resolved"></span> ✓ Resolved: <strong>110 (76.9%)</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

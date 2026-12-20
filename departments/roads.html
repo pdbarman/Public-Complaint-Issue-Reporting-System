@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roads Department Portal - CivicVoice</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="roads.css" />
+</head>
+<body data-department="roads" data-dept-prefix="ROADS">
+
+  <!-- Backdrop for mobile drawer -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary sidebar">
+      <div class="brand-header">
+        <!-- 3-dash toggle button (replaces mic logo on mobile) -->
+        <button type="button" id="sidebar-toggle-btn" class="menu-toggle-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="sidebar">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="brand-lockup">
+          <span class="brand-sound-logo" aria-hidden="true">
+            <i class="fa-solid fa-volume-high"></i>
+          </span>
+          <span class="brand-name">CivicVoice</span>
+          <span class="dept-badge">ROADS</span>
+        </div>
+
+        <button type="button" id="sidebar-close-btn" class="sidebar-close-btn" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Sidebar navigation">
+        <a href="#overview" class="nav-item active" data-tab="overview">
+          <i class="fa-solid fa-table-columns"></i>
+          <span class="nav-text">Dashboard Overview</span>
+        </a>
+        <a href="#in-progress" class="nav-item" data-tab="in-progress">
+          <i class="fa-solid fa-helmet-safety"></i>
+          <span class="nav-text">In Progress</span>
+        </a>
+        <a href="#history" class="nav-item" data-tab="history">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span class="nav-text">History</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button type="button" id="logout-btn" class="logout-btn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="nav-text">Logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-wrapper">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="dept-identity">
+            <div class="dept-icon-box" aria-hidden="true">
+              <i class="fa-solid fa-road"></i>
+            </div>
+            <div>
+              <span class="dept-label">DEPARTMENT PORTAL</span>
+              <h1 class="dept-title">Road Infrastructure &amp; Surface Damage</h1>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="notification-wrapper">
+            <button type="button" id="notification-btn" class="icon-btn" aria-label="Notifications">
+              <i class="fa-solid fa-bell"></i>
+              <span id="notification-badge" class="badge">2</span>
+            </button>
+          </div>
+
+          <div class="profile-wrapper">
+            <button type="button" id="profile-btn" class="icon-btn profile-btn" aria-label="Officer profile" aria-haspopup="dialog" aria-controls="profile-modal">
+              <i class="fa-solid fa-user"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONTENT BODY -->
+      <div class="content-body">
+
+        <!-- ANALYTICS / KPI SECTION -->
+        <section class="analytics-grid" aria-label="Key metrics">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-icon kpi-assigned"><i class="fa-solid fa-clipboard-list"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Total Assigned</span>
+                <strong class="kpi-value" id="kpi-total">18</strong>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon kpi-pending"><i class="fa-solid fa-hourglass-half"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Pending Action</span>
+                <strong class="kpi-value" id="kpi-pending">6</strong>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon kpi-progress"><i class="fa-solid fa-person-digging"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">In Progress</span>
+                <strong class="kpi-value" id="kpi-progress">4</strong>
+              </div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-icon kpi-done"><i class="fa-solid fa-circle-check"></i></div>
+              <div class="kpi-info">
+                <span class="kpi-label">Completed / Done</span>
+                <strong class="kpi-value" id="kpi-done">8</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="resolution-card">
+            <div class="resolution-header">
+              <h3>Resolution Rate</h3>
+              <span class="conversion-pill">Conversion</span>
+            </div>
+            <div class="resolution-ring" id="resolution-ring">
+              <div class="ring-center">
+                <strong id="resolution-percent">44%</strong>
+                <span>Done</span>
+              </div>
+            </div>
+            <div class="resolution-legend">
+              <span class="legend-pill legend-pending">Pending: 6</span>
+              <span class="legend-pill legend-progress">In Progress: 4</span>
+              <span class="legend-pill legend-done">Done: 8</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- COMPLAINTS SECTION -->
+        <section class="complaints-section" aria-label="Complaint Overview">
+          <div class="section-toolbar">
+            <div>
+              <h2>Complaint Overview</h2>
+              <p class="section-subtitle">Click any complaint card to view full details and citizen evidence.</p>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Search by Application ID..." />
+              </div>
+
+              <div class="filter-box">
+                <i class="fa-solid fa-filter"></i>
+                <select id="category-filter" aria-label="Filter by category">
+                  <option value="all">All Categories</option>
+                  <option value="pothole">Pothole / Crater</option>
+                  <option value="asphalt">Broken Asphalt</option>
+                  <option value="waterlogging">Waterlogging</option>
+                </select>
+              </div>
+
+              <button type="button" id="export-excel-btn" class="btn-export">
+                <i class="fa-solid fa-file-excel"></i> Export Excel
+              </button>
+            </div>
+          </div>
+
+          <div id="complaints-list" class="complaints-list">
+
+            <!-- Complaint Card 1 -->
+            <article class="complaint-card" data-id="CMP-2041" data-status="pending">
+              <div class="card-main-info">
+                <div class="card-meta">
+                  <span class="cmp-id"># CMP-2041</span>
+                  <span class="cmp-date"><i class="fa-regular fa-calendar"></i> 20 Dec 2026</span>
+                </div>
+                <h3 class="card-location"><i class="fa-solid fa-location-dot"></i> Narendrapur Station Road, Ward 12</h3>
+                <p class="card-desc">Deep potholes across a 40-meter stretch causing severe waterlogging and two-wheeler skids near the bus stop.</p>
+                <p class="card-deadline hidden"><i class="fa-regular fa-clock"></i> <strong>Deadline:</strong> <span class="deadline-value"></span></p>
+              </div>
+
+              <div class="card-actions-panel">
+                <button type="button" class="btn-accept" data-id="CMP-2041"><i class="fa-solid fa-check"></i> Accept</button>
+                <button type="button" class="btn-reject" data-id="CMP-2041"><i class="fa-solid fa-xmark"></i> Reject</button>
+                <div class="status-select-group">
+                  <label>WORK STATUS</label>
+                  <select class="status-select" aria-label="Work status">
+                    <option value="pending" selected>Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="done">Completed</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+
+            <!-- Complaint Card 2 -->
+            <article class="complaint-card" data-id="CMP-2038" data-status="in-progress">
+              <div class="card-main-info">
+                <div class="card-meta">
+                  <span class="cmp-id"># CMP-2038</span>
+                  <span class="cmp-date"><i class="fa-regular fa-calendar"></i> 18 Dec 2026</span>
+                </div>
+                <h3 class="card-location"><i class="fa-solid fa-location-dot"></i> Garia Main Road, Near Flyover Pillar 4</h3>
+                <p class="card-desc">Broken asphalt edge and exposed gravel creating traffic congestion during peak morning hours.</p>
+                <p class="card-deadline hidden"><i class="fa-regular fa-clock"></i> <strong>Deadline:</strong> <span class="deadline-value"></span></p>
+              </div>
+
+              <div class="card-actions-panel">
+                <span class="accepted-badge"><i class="fa-solid fa-circle-check"></i> Accepted</span>
+                <div class="status-select-group">
+                  <label>WORK STATUS</label>
+                  <select class="status-select" aria-label="Work status">
+                    <option value="pending">Pending</option>
+                    <option value="in-progress" selected>In Progress</option>
+                    <option value="done">Completed</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="dept-footer" role="contentinfo">
+        <p class="dept-footer-line">
+          CivicVoice Municipal Grievance Redressal System &mdash;
+          <span class="dept-footer-role">Roads Department Console</span>
+        </p>
+        <p class="dept-footer-copy">&copy; 2026 CivicVoice</p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- COMPLAINT DETAIL MODAL -->
+  <div id="detail-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="detail-modal-title">Complaint Details</h3>
+        <button type="button" id="close-detail-modal" class="modal-close" aria-label="Close detail modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Application ID</label>
+            <p id="modal-cmp-id">—</p>
+          </div>
+          <div class="detail-item">
+            <label>Reported Date</label>
+            <p id="modal-cmp-date">—</p>
+          </div>
+          <div class="detail-item">
+            <label>Location</label>
+            <p id="modal-cmp-location">—</p>
+          </div>
+          <div class="detail-item">
+            <label>Current Status</label>
+            <p id="modal-cmp-status">—</p>
+          </div>
+        </div>
+        <div id="modal-deadline-item" class="detail-item hidden">
+          <label>Target Deadline</label>
+          <p id="modal-deadline-date"></p>
+        </div>
+        <div class="detail-item">
+          <label>Description</label>
+          <p id="modal-cmp-desc">—</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REJECT REASON MODAL -->
+  <div id="reject-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="reject-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="reject-modal-title">Reject Complaint</h3>
+        <button type="button" id="close-reject-modal" class="modal-close" aria-label="Close reject modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="reject-form" class="modal-body">
+        <label for="reject-reason-input">Reason for Rejection (Required)</label>
+        <textarea id="reject-reason-input" rows="4" placeholder="Enter reason..." required></textarea>
+        <div class="modal-footer">
+          <button type="button" id="cancel-reject-btn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-danger">Confirm Rejection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ACCEPT DEADLINE MODAL -->
+  <div id="accept-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="accept-modal-title">
+    <div class="modal-box accept-modal-box">
+      <div class="modal-header">
+        <h3 id="accept-modal-title">Set Completion Deadline</h3>
+        <button type="button" id="close-accept-modal" class="modal-close" aria-label="Close deadline modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="accept-form" class="modal-body">
+        <label for="accept-deadline-input">Target Completion Date (Required)</label>
+        <input type="date" id="accept-deadline-input" required />
+        <div class="modal-footer">
+          <button type="button" id="cancel-accept-btn" class="btn-secondary">Cancel</button>
+          <button type="submit" class="btn-primary">Confirm Acceptance</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- OFFICER PROFILE MODAL -->
+  <div id="profile-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="modal-box profile-modal-box">
+      <div class="modal-header">
+        <h3 id="profile-modal-title">Officer Profile</h3>
+        <button type="button" id="close-profile-modal" class="modal-close" aria-label="Close profile modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-summary">
+          <div class="profile-avatar-lg">
+            <i class="fa-solid fa-user"></i>
+          </div>
+          <div>
+            <h4 id="profile-full-name">Department Officer</h4>
+            <p id="profile-dept-badge" class="profile-subtext">Departmental Portal</p>
+          </div>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <label>Full Name</label>
+            <p id="profile-name-value">—</p>
+          </div>
+          <div class="detail-item">
+            <label>Email ID</label>
+            <p id="profile-email-value">—</p>
+          </div>
+          <div class="detail-item">
+            <label>Departmental ID</label>
+            <p id="profile-dept-id-value">—</p>
+          </div>
+          <div class="detail-item">
+            <label>Unique ID</label>
+            <p id="profile-unique-id-value">—</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
